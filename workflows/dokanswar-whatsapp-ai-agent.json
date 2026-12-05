@@ -1,0 +1,1690 @@
+{
+ "name": "DokanSwar WhatsApp AI Agent",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## 🛍️ দোকানস্বর — WhatsApp AI এজেন্ট (n8n)\n**১.** নিচের **⚙️ Settings** নোডে আপনার চাবিগুলো বসান (গাইড দেখুন)।\n**২.** ওপরে ডানে **Publish** চাপুন (workflow চালু হবে)।\n**৩.** Meta-তে Callback URL দিন: `https://<আপনার-টানেল>/webhook/whatsapp`\n**৪.** প্রোফাইল ফর্ম: `/webhook/dokan-profile?pin=আপনার_পিন`\n**৫.** অর্ডার দেখুন: `/webhook/dokan-admin?pin=আপনার_পিন`\n\nAI চাবি না দিলেও বট নিয়মভিত্তিক মোডে কাজ করবে। যেকোনো OpenAI-compatible সার্ভিস (ক্লাউড বা নিজের কম্পিউটারের লোকাল মডেল) বসানো যায় — শুধু Base URL, Key, Model বদলান।",
+    "width": 520,
+    "height": 330,
+    "color": 4
+   },
+   "id": "da1936d7-bfd8-5448-8561-2128977cc7c1",
+   "name": "Note: Start here",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -1180,
+    -560
+   ]
+  },
+  {
+   "parameters": {
+    "path": "whatsapp",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "e80afac3-e1d1-524f-89dc-ae3650deb3a2",
+   "name": "WhatsApp Verify (GET)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    -160
+   ],
+   "webhookId": "3c048214-8888-5b30-8716-3c57c8b7faf2"
+  },
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "whatsapp",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "23ad3975-01fb-5be9-b3d0-2552d4677ac6",
+   "name": "WhatsApp Messages (POST)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    20
+   ],
+   "webhookId": "e6a9fb6e-89a7-5cde-8305-9fec74fe63b4"
+  },
+  {
+   "parameters": {
+    "path": "dokan-admin",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "8dc663ac-970e-52e0-8915-ddc0b671348a",
+   "name": "Admin Page",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    200
+   ],
+   "webhookId": "a78db2b4-246e-53be-b2ab-cccaf4198f20"
+  },
+  {
+   "parameters": {
+    "path": "dokan-profile",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "3f168162-b6a0-5a64-9757-4dda16d2045e",
+   "name": "Profile Page (GET)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    380
+   ],
+   "webhookId": "48315973-7a16-5a6a-8d5f-c9e2ab8ac00d"
+  },
+  {
+   "parameters": {
+    "path": "dokan-demo",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "6c3b61b6-a413-5324-8f93-135d5a1b6e41",
+   "name": "Demo Page (GET)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    740
+   ],
+   "webhookId": "af3c8e5e-25fe-556e-bb5c-f47e7758ff1c"
+  },
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "dokan-demo-chat",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "436822b7-aed1-5cef-a3f5-d2cc242f1497",
+   "name": "Demo Chat (POST)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    920
+   ],
+   "webhookId": "bde2bd64-297e-5722-a8ca-e6e69d4b40cf"
+  },
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "dokan-profile",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "2cb84cdc-eec5-5e6e-b5a6-818de977cde7",
+   "name": "Profile Save (POST)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    560
+   ],
+   "webhookId": "e4e9fc6e-291a-5291-af90-cf7c423fced7"
+  },
+  {
+   "parameters": {
+    "content": "## ⚙️ শুধু এই নোডটি বদলাবেন\n- **WA_ACCESS_TOKEN**: Meta → WhatsApp → API Setup-এর টোকেন\n- **WA_VERIFY_TOKEN**: Meta webhook-এ একই শব্দ দিন\n- **AI_BASE_URL / AI_API_KEY / AI_MODEL**: যেকোনো OpenAI-compatible সার্ভিস বা লোকাল মডেল\n- **STT_***: ভয়েস → লেখা (খালি = AI-এর একই সার্ভিস)\n- **VOICE_REPLY**: auto / always / off\n- **TTS_MODE**: free (টেস্ট) / api\n- **ADMIN_PIN**: ৬+ অক্ষরের গোপন পিন\n\n⚠️ এই workflow অন্য কাউকে export করে দিলে আগে চাবিগুলো মুছে দিন।",
+    "width": 420,
+    "height": 330,
+    "color": 3
+   },
+   "id": "c7a30e4b-d02e-56cc-9942-d5c4738ca564",
+   "name": "Note: Settings",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -860,
+    -560
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": true,
+    "include": "all",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "180b2413-d505-5358-b2bf-d781a8594147",
+       "name": "WA_ACCESS_TOKEN",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "4833ca35-5b51-5ba7-b60e-bab1a45e6a1c",
+       "name": "WA_VERIFY_TOKEN",
+       "value": "dokanswar-verify-2026",
+       "type": "string"
+      },
+      {
+       "id": "c01337da-6ec6-52a1-bda6-a98a6ca0f537",
+       "name": "GRAPH_API_URL",
+       "value": "https://graph.facebook.com/v25.0",
+       "type": "string"
+      },
+      {
+       "id": "f9816e50-463e-5f0b-a558-fbb7256f2a54",
+       "name": "AI_BASE_URL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "a2f31de4-0ce3-5b00-b9e6-2a3ab4579d8d",
+       "name": "AI_API_KEY",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "173419c6-8d6a-5484-8b6f-f54c4e2546ea",
+       "name": "AI_MODEL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "b93d7f48-885a-5490-8cb3-4545e65631f4",
+       "name": "STT_BASE_URL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "a88e595c-7a72-5eb6-b61a-07202eab7a91",
+       "name": "STT_API_KEY",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "876e28d0-4ab1-5586-8a30-2104a6d990a2",
+       "name": "STT_MODEL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "cbe46520-9749-54f0-b6da-75322b2624e6",
+       "name": "VOICE_REPLY",
+       "value": "auto",
+       "type": "string"
+      },
+      {
+       "id": "75e5b285-e4e2-58c9-bc97-73405240125d",
+       "name": "TTS_MODE",
+       "value": "free",
+       "type": "string"
+      },
+      {
+       "id": "13576530-1b96-5c1a-96c9-f01e915b521c",
+       "name": "TTS_BASE_URL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "255980c3-55cc-5285-9695-8562a1c01ecf",
+       "name": "TTS_API_KEY",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "b675af86-db02-5429-867c-c4ae4a333819",
+       "name": "TTS_MODEL",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "e493eda7-9111-5db9-ba51-93ab07d59d4e",
+       "name": "TTS_VOICE",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "486b1881-7c23-5c87-8d2b-153f3e42641e",
+       "name": "FREE_TTS_URL",
+       "value": "https://translate.google.com/translate_tts",
+       "type": "string"
+      },
+      {
+       "id": "8c8e1cea-f80a-5cf7-9695-912dd8fc9f6d",
+       "name": "ADMIN_PIN",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "f06ff24d-03f6-5201-b17c-8b4f3e64bf1f",
+       "name": "OWNER_ALERTS",
+       "value": "on",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "id": "3122d641-ab75-502b-a170-ca41155127c9",
+   "name": "⚙️ Settings",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    -820,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// কোন ট্রিগার থেকে এসেছে তা ঠিক করে: WhatsApp verify / WhatsApp message / admin page / profile form\nconst it = $input.first().json;\nconst KEYS = [\"WA_ACCESS_TOKEN\", \"WA_VERIFY_TOKEN\", \"GRAPH_API_URL\", \"AI_BASE_URL\", \"AI_API_KEY\", \"AI_MODEL\", \"STT_BASE_URL\", \"STT_API_KEY\", \"STT_MODEL\", \"VOICE_REPLY\", \"TTS_MODE\", \"TTS_BASE_URL\", \"TTS_API_KEY\", \"TTS_MODEL\", \"TTS_VOICE\", \"FREE_TTS_URL\", \"ADMIN_PIN\", \"OWNER_ALERTS\"];\nconst cfg = {};\nfor (const k of KEYS) cfg[k] = String(it[k] ?? '').trim();\ncfg.GRAPH_API_URL = (cfg.GRAPH_API_URL || 'https://graph.facebook.com/v25.0').replace(/\\/+$/, '');\nconst sdk = $getWorkflowStaticData('global');\nif (!cfg.AI_API_KEY && sdk.aiKey) cfg.AI_API_KEY = sdk.aiKey;   // প্রোফাইল ফর্মে দেওয়া চাবি\nconst q = it.query || {};\nconst url = String(it.webhookUrl || '');\nlet route = 'ignore';\nconst out = { cfg };\nif (url.includes('dokan-profile')) {\n  const b = it.body || {};\n  if (b && typeof b === 'object' && b.business !== undefined) { route = 'profile_save'; out.form = b; }\n  else { route = 'profile_form'; out.pin = String(q.pin || ''); }\n} else if (url.includes('dokan-demo-tts')) {\n  route = 'demo_tts'; out.q = String(q.q || '').slice(0, 200); out.tl = ['bn', 'hi', 'en'].includes(q.tl) ? q.tl : 'bn';\n} else if (url.includes('dokan-demo-chat')) {\n  route = 'demo_chat'; out.chat = it.body || {};\n} else if (url.includes('dokan-demo')) {\n  route = 'demo_page';\n} else if (url.includes('dokan-admin')) {\n  route = 'admin'; out.pin = String(q.pin || '');\n} else if (q['hub.mode'] !== undefined || (q.hub && q.hub.mode !== undefined)) {\n  route = 'verify';\n  const mode = q['hub.mode'] ?? q.hub?.mode, token = q['hub.verify_token'] ?? q.hub?.verify_token, ch = q['hub.challenge'] ?? q.hub?.challenge;\n  const ok = mode === 'subscribe' && cfg.WA_VERIFY_TOKEN && token === cfg.WA_VERIFY_TOKEN;\n  out.status = ok ? 200 : 403; out.text = ok ? String(ch ?? '') : 'Verify token mismatch';\n} else if (it.body && it.body.object) {\n  route = 'message'; out.body = it.body;\n}\nout.route = route;\nreturn [{ json: out }];\n"
+   },
+   "id": "e806e748-46ff-531e-bfb3-1ea0d8cb101d",
+   "name": "Router",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -600,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c5fcd687-5ef3-52c5-8cb6-7628d706295a",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "verify",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "verify"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "bf77f07e-8aa7-5252-906e-afc61d95e66d",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "message",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "message"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "81839be4-a829-5f65-a9c3-d5b6c4220979",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "admin",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "admin"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "7e659e35-88f6-5902-868e-906b52fd8cc8",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "profile_form",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "profile_form"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ab6195d4-6a65-5213-8b7f-2574b9dd0323",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "profile_save",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "profile_save"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "85deb333-427f-55cf-923a-fa5a8b7b6cc4",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "demo_page",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "demo_page"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e749ba06-2383-5906-99cb-e763f12e082e",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "demo_chat",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "demo_chat"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "6f6aade9-0f12-56ee-9550-89472c3c19e0",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "demo_tts",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "demo_tts"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra"
+    }
+   },
+   "id": "166263ae-ef00-5b33-825a-0fb03fe0f0fb",
+   "name": "Route",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    -380,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "EVENT_RECEIVED",
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "id": "8e2e0fab-8eac-5f92-95ed-a627231b5235",
+   "name": "Ack 200",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    -180,
+    20
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "ignored",
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "id": "eba16753-1534-55f0-bbce-3bac386bb65f",
+   "name": "Ignore",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    -180,
+    760
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ $json.text }}",
+    "options": {
+     "responseCode": "={{ $json.status }}"
+    }
+   },
+   "id": "8946953e-9dbc-5028-98e7-f34392d23d59",
+   "name": "Verify Reply",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    -140,
+    -160
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// WhatsApp-এর webhook থেকে আসল মেসেজ বের করে। একই মেসেজ দুইবার এলে বাদ দেয়।\nconst r = $input.first().json;\nconst sd = $getWorkflowStaticData('global');\nsd.seen = sd.seen || [];\nconst out = [];\nfor (const e of r.body.entry || []) for (const ch of e.changes || []) {\n  const v = ch.value || {};\n  if (!Array.isArray(v.messages)) continue;            // delivery/read status — উত্তর লাগবে না\n  const pnid = String(v.metadata?.phone_number_id || '');\n  const names = {};\n  for (const c of v.contacts || []) names[c.wa_id] = c.profile?.name || '';\n  for (const m of v.messages) {\n    if (!m.id || sd.seen.includes(m.id)) continue;\n    sd.seen.push(m.id);\n    if (m.timestamp && Date.now() / 1000 - Number(m.timestamp) > 3600) continue;   // ১ ঘণ্টার পুরনো\n    let type = 'unsupported', text = '', audioId = '';\n    if (m.type === 'text') { type = 'text'; text = m.text?.body || ''; }\n    else if (m.type === 'audio') { type = 'audio'; audioId = m.audio?.id || ''; }\n    else if (m.type === 'interactive') { type = 'text'; text = m.interactive?.button_reply?.title || m.interactive?.list_reply?.title || ''; }\n    else if (m.type === 'button') { type = 'text'; text = m.button?.text || ''; }\n    out.push({ json: { cfg: r.cfg, pnid, from: String(m.from), name: names[m.from] || '', msgId: m.id, type, text: String(text).slice(0, 1500), audioId } });\n  }\n}\nsd.seen = sd.seen.slice(-500);\nreturn out;\n"
+   },
+   "id": "1cc9e32a-81aa-5fd4-b179-70f11dff0a09",
+   "name": "Parse Message",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    20,
+    20
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.cfg.GRAPH_API_URL }}/{{ $json.pnid }}/messages",
+    "options": {
+     "timeout": 10000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $json.cfg.WA_ACCESS_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: $json.msgId, typing_indicator: { type: 'text' } }) }}"
+   },
+   "id": "009dedea-5bc2-50d1-8bec-600bdfd6dd3a",
+   "name": "Show Typing…",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    100,
+    -120
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "cc2559de-430d-57b8-83e1-e381e52fa575",
+       "leftValue": "={{ $json.type === 'audio' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   },
+   "id": "ce6dc178-9eb2-5a18-8b57-aba121ed0b1e",
+   "name": "Voice Message?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    100,
+    60
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// WhatsApp থেকে ভয়েস ফাইল নামায় (voice.ogg)। সমস্যা হলে error লিখে এগিয়ে যায়।\nconst out = [];\nfor (const [i, item] of $input.all().entries()) {\n  const m = item.json, cfg = m.cfg;\n  try {\n    const meta = await this.helpers.httpRequest({ method: 'GET', url: `${cfg.GRAPH_API_URL}/${m.audioId}`, headers: { Authorization: `Bearer ${cfg.WA_ACCESS_TOKEN}` }, json: true });\n    const raw = await this.helpers.httpRequest({ method: 'GET', url: meta.url, headers: { Authorization: `Bearer ${cfg.WA_ACCESS_TOKEN}` }, encoding: 'arraybuffer' });\n    const bin = await this.helpers.prepareBinaryData(Buffer.from(raw), 'voice.ogg', 'audio/ogg');\n    out.push({ json: { ok: true }, binary: { data: bin }, pairedItem: { item: i } });\n  } catch (e) {\n    out.push({ json: { ok: false, error: 'voice download failed: ' + (e.message || e) }, pairedItem: { item: i } });\n  }\n}\nreturn out;\n"
+   },
+   "id": "8c6cb0a4-d845-5ca5-96ab-ab0977b80ab5",
+   "name": "Download Voice",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    320,
+    -40
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ (($('Parse Message').item.json.cfg.STT_BASE_URL || $('Parse Message').item.json.cfg.AI_BASE_URL) || 'http://missing-stt-url').replace(/\\/+$/, '') }}/audio/transcriptions",
+    "options": {
+     "timeout": 60000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $('Parse Message').item.json.cfg.STT_API_KEY || $('Parse Message').item.json.cfg.AI_API_KEY || 'none' }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "multipart-form-data",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "parameterType": "formBinaryData",
+       "name": "file",
+       "inputDataFieldName": "data"
+      },
+      {
+       "name": "model",
+       "value": "={{ $('Parse Message').item.json.cfg.STT_MODEL }}"
+      },
+      {
+       "name": "response_format",
+       "value": "json"
+      }
+     ]
+    }
+   },
+   "id": "edb64d30-5e89-5890-911c-bff5ef9f6190",
+   "name": "Voice → Text (STT)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    540,
+    -40
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// ===== DokanSwar core: language templates, rule classifier, order state machine =====\n// এই অংশ দাম/স্টক/মোট হিসাব নিজে করে। AI শুধু \"কী চাইছে\" (intent) আর কোন পণ্য (sku) প্রস্তাব করে।\nconst T = {\n  hello:[\"আসসালামু আলাইকুম! আমি {shop}-এর এআই সহকারী। পণ্য, দাম, ডেলিভারি বা অর্ডার — যা জানতে চান লিখুন বা ভয়েস পাঠান। (हिन्दी / English-এও বলতে পারেন)\",\"नमस्ते! मैं {shop} की एआई सहायक हूँ। उत्पाद, कीमत, डिलीवरी या ऑर्डर — कुछ भी पूछिए, लिखकर या वॉइस में।\",\"Hello! I'm the AI assistant for {shop}. Ask me about products, prices, delivery or ordering — by text or voice note.\"],\n  choose:[\"আমাদের পণ্য: {names}। কোনটি চান?\",\"हमारे उत्पाद: {names}। कौन सा चाहिए?\",\"Our products: {names}. Which one would you like?\"],\n  info:[\"{name} — দাম {price} টাকা, স্টকে আছে {stock}টি। {details}\\nকিনতে চাইলে লিখুন “{name} নেব”।\",\"{name} — कीमत {price} टका, स्टॉक {stock}। {details}\\nखरीदने के लिए लिखें “{name} चाहिए”।\",\"{name} costs {price} BDT, {stock} in stock. {details}\\nTo buy, say “buy {name}”.\"],\n  delivery:[\"ডেলিভারি চার্জ {fee} টাকা। {text}\",\"डिलीवरी शुल्क {fee} टका। {text}\",\"Delivery charge is {fee} BDT. {text}\"],\n  unknown:[\"দুঃখিত, এই তথ্য দোকান এখনো দেয়নি। মানুষের সাথে কথা বলতে লিখুন “প্রতিনিধি”।\",\"माफ़ कीजिए, यह जानकारी अभी उपलब्ध नहीं है। इंसान से बात करने के लिए लिखें “प्रतिनिधि”।\",\"Sorry, the shop hasn't shared that yet. Type “agent” to reach a person.\"],\n  quantity:[\"{name} কয়টি চান? একটি সংখ্যা লিখুন (যেমন ২)।\",\"{name} कितने चाहिए? एक संख्या लिखिए (जैसे 2)।\",\"How many {name}? Please send a number (e.g. 2).\"],\n  stock:[\"দুঃখিত, এত পরিমাণ এখন নেই। বর্তমান স্টক {stock}টি।\",\"माफ़ कीजिए, इतनी मात्रा उपलब्ध नहीं। स्टॉक {stock}।\",\"Sorry, that quantity isn't available. Current stock is {stock}.\"],\n  buyer:[\"যিনি পণ্যটি নেবেন তাঁর নাম লিখুন।\",\"सामान लेने वाले का नाम लिखिए।\",\"What is the recipient's name?\"],\n  address:[\"ডেলিভারির পূর্ণ ঠিকানা লিখুন (বাড়ি, এলাকা, জেলা)।\",\"डिलीवरी का पूरा पता लिखिए (घर, इलाका, ज़िला)।\",\"Please send the full delivery address (house, area, district).\"],\n  review:[\"অর্ডারের সারাংশ:\\n• {name} × {qty} (প্রতিটি {price} টাকা)\\n• ডেলিভারি {fee} টাকা\\n• মোট {total} টাকা\\n• প্রাপক: {buyer}\\n• ঠিকানা: {address}\\n\\nঅর্ডার দিতে লিখুন “হ্যাঁ” বা “অর্ডার নিশ্চিত”; বাতিল করতে “বাতিল”।\",\"ऑर्डर सारांश:\\n• {name} × {qty} (प्रति {price} टका)\\n• डिलीवरी {fee} टका\\n• कुल {total} टका\\n• प्राप्तकर्ता: {buyer}\\n• पता: {address}\\n\\nपक्का करने के लिए “हाँ” लिखें; रद्द करने के लिए “रद्द”।\",\"Order summary:\\n• {name} × {qty} ({price} BDT each)\\n• Delivery {fee} BDT\\n• Total {total} BDT\\n• Recipient: {buyer}\\n• Address: {address}\\n\\nReply “yes” to confirm or “cancel” to cancel.\"],\n  changed:[\"দাম বা চার্জ বদলেছে। নতুন হিসাব দেখুন।\\n\",\"कीमत या शुल्क बदल गया है। नया हिसाब देखें।\\n\",\"The price or fee changed. Here is the updated total.\\n\"],\n  confirmed:[\"✅ আপনার অর্ডার নিশ্চিত হয়েছে! অর্ডার নম্বর {ref}। মোট {total} টাকা (ক্যাশ অন ডেলিভারি)। ধন্যবাদ!\",\"✅ आपका ऑर्डर पक्का हो गया! ऑर्डर नंबर {ref}। कुल {total} टका। धन्यवाद!\",\"✅ Your order is confirmed! Order number {ref}. Total {total} BDT. Thank you!\"],\n  cancel:[\"অর্ডারের খসড়া বাতিল করা হয়েছে। আর কিছু জানতে চাইলে লিখুন।\",\"ऑर्डर का ड्राफ़्ट रद्द कर दिया गया।\",\"The draft order has been cancelled.\"],\n  lead:[\"ঠিক আছে, দোকানের একজন প্রতিনিধিকে জানানো হয়েছে — শীঘ্রই আপনার সাথে যোগাযোগ করবেন।\",\"ठीक है, दुकान के प्रतिनिधि को सूचित कर दिया गया है — जल्द ही संपर्क करेंगे।\",\"Done — the shop's representative has been notified and will contact you soon.\"],\n  voice_fail:[\"দুঃখিত, ভয়েসটি বুঝতে পারিনি। আবার ভয়েস পাঠান বা লিখে জানান।\",\"माफ़ कीजिए, वॉइस समझ नहीं पाई। फिर से भेजें या लिखकर बताएं।\",\"Sorry, I couldn't understand the voice note. Please resend it or type your message.\"],\n  unsupported:[\"আমি এখন শুধু লেখা আর ভয়েস মেসেজ বুঝি। অনুগ্রহ করে লিখে বা ভয়েসে জানান।\",\"मैं अभी केवल टेक्स्ट और वॉइस संदेश समझती हूँ।\",\"I can only read text and voice messages for now.\"]\n};\nconst LI = {bn:0, hi:1, en:2};\nconst BN_DIGITS = \"০১২৩৪৫৬৭৮৯\";\nfunction say(lang, key, v) {\n  v = Object.assign({}, v || {});\n  if (lang === \"bn\") for (const k of [\"price\",\"stock\",\"qty\",\"fee\",\"total\"]) if (v[k] !== undefined) v[k] = String(v[k]).replace(/\\d/g, d => BN_DIGITS[d]);\n  return T[key][LI[lang] ?? 0].replace(/\\{(\\w+)\\}/g, (_, k) => (v[k] ?? \"\")).replace(/[ \\t]+\\n/g, \"\\n\").trim();\n}\nfunction toAsciiDigits(s) {\n  return String(s).replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966));\n}\nfunction norm(s) {\n  s = toAsciiDigits(String(s || \"\").normalize(\"NFKC\")).toLowerCase().trim();\n  return s.replace(/\\s+/g, \" \").replace(/^[\\s.,!?।؟]+|[\\s.,!?।؟]+$/g, \"\");\n}\nconst CONFIRM = new Set([\"অর্ডার নিশ্চিত\",\"অর্ডার নিশ্চিত করুন\",\"নিশ্চিত\",\"হ্যাঁ\",\"হ্যা\",\"হাঁ\",\"জি\",\"জি হ্যাঁ\",\"ঠিক আছে\",\"কনফার্ম\",\"confirm\",\"confirm order\",\"confirm my order\",\"yes\",\"ok\",\"okay\",\"haan\",\"ha\",\"hya\",\"ji\",\"ऑर्डर पक्का\",\"ऑर्डर पक्का करें\",\"पक्का\",\"हाँ\",\"हां\",\"जी\",\"जी हाँ\",\"ठीक है\"]);\nconst CANCEL = new Set([\"বাতিল\",\"বাতিল করুন\",\"না\",\"cancel\",\"cancel order\",\"no\",\"रद्द\",\"रद्द करें\",\"नहीं\"]);\nconst AGENT = new Set([\"agent\",\"human\",\"প্রতিনিধি\",\"মানুষ\",\"प्रतिनिधि\"]);\nconst WORDS = {\"dui\":2,\"duita\":2,\"tin\":3,\"char\":4,\"pach\":5,\"ek\":1,\"ekta\":1,\"এক\":1,\"একটা\":1,\"একটি\":1,\"দুই\":2,\"দুটি\":2,\"দুটো\":2,\"তিন\":3,\"তিনটি\":3,\"চার\":4,\"চারটি\":4,\"পাঁচ\":5,\"পাঁচটি\":5,\"one\":1,\"two\":2,\"three\":3,\"four\":4,\"five\":5,\"एक\":1,\"दो\":2,\"तीन\":3,\"चार\":4,\"पाँच\":5,\"पांच\":5};\nfunction quantity(text) {\n  const s = norm(text);\n  if (WORDS[s]) return WORDS[s];\n  const m = s.match(/^(\\d{1,3})\\s*(টি|টা|পিস|pcs|pc|piece|pieces|units?|ta|ti|nos|नग|पीस)?$/);\n  if (m) return +m[1] > 0 ? +m[1] : null;\n  if (s.length <= 30) {\n    // ছোট বাক্য: \"২ টা দিন\", \"dui ta lagbe\", \"I need 3\"\n    const nums = s.match(/\\d{1,3}/g);\n    if (nums && nums.length === 1 && +nums[0] > 0) return +nums[0];\n    const w = s.split(\" \").filter(x => WORDS[x]);\n    if (w.length === 1) return WORDS[w[0]];\n  }\n  return null;\n}\nfunction language(text, fallback) {\n  if (/[ঀ-৿]/.test(text)) return \"bn\";\n  if (/[ऀ-ॿ]/.test(text)) return \"hi\";\n  if (/[a-z]/i.test(text)) {\n    if (/\\b(ami|apni|apnar|koto|dam|nibo|nebo|chai|ache|kemon|bhai|vai|taka|koyta|ki)\\b/i.test(text)) return \"bn\";\n    if (/\\b(kya|kitna|kitne|chahiye|hai|nahi|bhaiya|kaise|mujhe|aap)\\b/i.test(text)) return \"hi\";\n    return \"en\";\n  }\n  return fallback || \"bn\";\n}\nconst GROUPS = [\n  [\"agent\",[\"প্রতিনিধি\",\"মানুষের সাথে\",\"agent\",\"human\",\"प्रतिनिधि\",\"insan\"]],\n  [\"supplier\",[\"সরবরাহ\",\"সাপ্লায়ার\",\"পাইকারি\",\"supplier\",\"wholesale\",\"सप्लायर\",\"थोक\"]],\n  [\"delivery\",[\"ডেলিভারি\",\"ডেলিভারী\",\"কুরিয়ার\",\"delivery\",\"shipping\",\"courier\",\"डिलीवरी\"]],\n  [\"returns\",[\"ফেরত\",\"রিটার্ন\",\"বদল\",\"return\",\"refund\",\"exchange\",\"वापस\",\"रिटर्न\"]],\n  [\"hours\",[\"কখন খোলা\",\"খোলা থাকে\",\"সময়\",\"hours\",\"open\",\"timing\",\"समय\",\"खुला\"]],\n  [\"buy\",[\"কিনব\",\"কিনতে\",\"নেব\",\"নিবো\",\"নিব\",\"নিতে চাই\",\"অর্ডার\",\"buy\",\"order\",\"purchase\",\"want\",\"nibo\",\"nebo\",\"खरीद\",\"ऑर्डर\",\"चाहिए\",\"लेना\"]],\n  [\"info\",[\"দাম\",\"কত\",\"স্টক\",\"বিবরণ\",\"price\",\"cost\",\"stock\",\"detail\",\"how much\",\"dam\",\"koto\",\"कीमत\",\"कितने\",\"स्टॉक\"]],\n  [\"list\",[\"পণ্য\",\"তালিকা\",\"কি কি\",\"কী কী\",\"catalog\",\"product\",\"list\",\"menu\",\"उत्पाद\",\"सूची\"]],\n  [\"greet\",[\"হ্যালো\",\"হাই\",\"সালাম\",\"আসসালামু\",\"hello\",\"hi\",\"hey\",\"salam\",\"assalamu\",\"नमस्ते\",\"हेलो\"]]\n];\nfunction rules(text, catalog, last, lang) {\n  const s = norm(text);\n  let matched = catalog.filter(p => s.includes(norm(p.sku)) || s.includes(norm(p.name))).map(p => p.sku);\n  if (!matched.length) {\n    // আংশিক মিল: নামের কোনো শব্দ (যেমন \"টি-শার্ট\") বা কোডের প্রথম অংশ (যেমন \"TSHIRT\")\n    let best = 0, hits = [];\n    for (const p of catalog) {\n      const toks = norm(p.name).split(/[\\s,()/]+/).concat(norm(p.sku).split(/[-_.]/)).filter(t => t.length >= 3 && !/^\\d+$/.test(t));\n      const score = toks.filter(t => s.includes(t)).length;\n      if (score > best) { best = score; hits = [p.sku]; } else if (score && score === best) hits.push(p.sku);\n    }\n    matched = hits;\n  }\n  const sku = matched.length === 1 ? matched[0] : \"\";\n  let intent = \"unknown\";\n  for (const [k, words] of GROUPS) {\n    if (words.some(w => (/^[a-z ]+$/.test(w) ? new RegExp(\"\\\\b\" + w + \"\\\\b\").test(s) : s.includes(w)))) { intent = k; break; }\n  }\n  if (intent === \"unknown\" && sku) intent = \"info\";\n  if (matched.length > 1) return {intent:\"list\", sku:\"\", lang:language(text, lang)};\n  return {intent, sku:(intent === \"buy\" || intent === \"info\") ? (sku || last || \"\") : sku, lang:language(text, lang)};\n}\nconst INTENTS = [\"info\",\"buy\",\"list\",\"delivery\",\"returns\",\"hours\",\"supplier\",\"agent\",\"greet\",\"other\",\"unknown\"];\nfunction parseAI(content, catalog, lang) {\n  if (!content) return null;\n  let s = String(content).replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const a = s.indexOf(\"{\"), b = s.lastIndexOf(\"}\");\n  if (a < 0 || b <= a) return null;\n  try {\n    const j = JSON.parse(s.slice(a, b + 1));\n    const intent = INTENTS.includes(j.intent) ? j.intent : \"unknown\";\n    const skus = new Set(catalog.map(p => p.sku));\n    const sku = skus.has(String(j.sku || \"\").toUpperCase()) ? String(j.sku).toUpperCase() : \"\";\n    const l = [\"bn\",\"hi\",\"en\"].includes(j.lang) ? j.lang : lang;\n    const answer = typeof j.answer === \"string\" ? j.answer.trim().slice(0, 900) : \"\";\n    const qty = Number.isInteger(+j.qty) && +j.qty > 0 && +j.qty < 1000 ? +j.qty : null;\n    return {intent, sku, lang:l, answer, qty};\n  } catch (e) { return null; }\n}\nfunction newSession(lang) { return {stage:\"browse\", lang:lang || \"bn\", last:\"\", draft:{}, history:[], updated:0}; }\n// Returns {reply, order, lead}. Mutates st and profile (stock) — caller persists them.\nfunction respond(profile, st, text, sug, ctx) {\n  const cat = {}; for (const p of profile.products || []) cat[p.sku] = p;\n  const s = norm(text);\n  let lang = st.stage === \"browse\" ? (sug.lang || st.lang) : st.lang;\n  if (![\"bn\",\"hi\",\"en\"].includes(lang)) lang = st.lang || \"bn\";\n  st.lang = lang;\n  const msg = (k, v) => say(lang, k, v);\n  const reset = () => { st.draft = {}; st.stage = \"browse\"; };\n  const names = () => Object.values(cat).filter(p => p.stock > 0).slice(0, 12).map(p => `${p.name} (${lang === \"bn\" ? String(p.price).replace(/\\d/g, d => BN_DIGITS[d]) : p.price}৳)`).join(\", \");\n  const listing = () => Object.keys(cat).length ? msg(\"choose\", {names:names() || Object.values(cat).map(p => p.name).join(\", \")}) : msg(\"unknown\");\n  const out = {reply:\"\", order:null, lead:null};\n  if (CANCEL.has(s) && st.stage !== \"browse\") { reset(); out.reply = msg(\"cancel\"); return out; }\n  if (AGENT.has(s) || (st.stage === \"browse\" && (sug.intent === \"agent\" || sug.intent === \"supplier\"))) {\n    reset();\n    out.lead = {reason: sug.intent === \"supplier\" ? \"supplier\" : \"callback\", text};\n    out.reply = msg(\"lead\"); return out;\n  }\n  if (st.stage === \"browse\") {\n    const p = cat[sug.sku];\n    switch (sug.intent) {\n      case \"delivery\": out.reply = msg(\"delivery\", {fee:profile.fee || 0, text:profile.delivery || \"\"}); return out;\n      case \"returns\": out.reply = profile.returns || msg(\"unknown\"); return out;\n      case \"hours\": out.reply = profile.hours || msg(\"unknown\"); return out;\n      case \"list\": out.reply = listing(); return out;\n      case \"greet\": out.reply = sug.answer || msg(\"hello\", {shop:profile.business}); return out;\n      case \"info\": case \"buy\":\n        if (!p) { out.reply = listing(); return out; }\n        st.last = p.sku;\n        if (sug.intent === \"info\") { out.reply = msg(\"info\", p); return out; }\n        if (p.stock < 1) { out.reply = msg(\"stock\", {stock:0}); return out; }\n        const q0 = sug.qty && +sug.qty > 0 ? +sug.qty : null;\n        st.draft = {sku:p.sku};\n        if (q0 && q0 <= p.stock) { st.draft.qty = q0; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out; }\n        st.stage = \"quantity\"; out.reply = msg(\"quantity\", {name:p.name}); return out;\n      default:\n        out.reply = sug.answer || msg(\"unknown\"); return out;\n    }\n  }\n  const d = st.draft, p = cat[d.sku];\n  if (!p) { reset(); out.reply = msg(\"unknown\"); return out; }\n  if (st.stage === \"quantity\") {\n    const q = quantity(text);\n    if (!q) { out.reply = msg(\"quantity\", {name:p.name}); return out; }\n    if (q > p.stock) { out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    d.qty = q; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out;\n  }\n  if (st.stage === \"buyer\") {\n    const t = String(text).trim();\n    if (t.length < 2 || t.length > 80 || CONFIRM.has(s)) { out.reply = msg(\"buyer\"); return out; }\n    d.buyer = t; st.stage = \"address\"; out.reply = msg(\"address\"); return out;\n  }\n  const quote = () => {\n    Object.assign(d, {name:p.name, price:+p.price, fee:+(profile.fee || 0)});\n    d.total = d.price * d.qty + d.fee;\n    return msg(\"review\", d);\n  };\n  if (st.stage === \"address\") {\n    const t = String(text).trim();\n    if (t.length < 5 || t.length > 240 || CONFIRM.has(s)) { out.reply = msg(\"address\"); return out; }\n    d.address = t; st.stage = \"review\"; out.reply = quote(); return out;\n  }\n  if (st.stage === \"review\") {\n    if (p.stock < d.qty) { st.stage = \"quantity\"; out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    if (d.price !== +p.price || d.fee !== +(profile.fee || 0) || d.name !== p.name) { out.reply = msg(\"changed\") + quote(); return out; }\n    if (!CONFIRM.has(s)) { out.reply = quote(); return out; }\n    const ref = \"DS\" + Date.now().toString(36).toUpperCase().slice(-6);\n    p.stock = p.stock - d.qty;\n    out.order = {ref, sku:p.sku, product:p.name, qty:d.qty, price:d.price, fee:d.fee, total:d.total, buyer:d.buyer, address:d.address,\n                 customer:(ctx && ctx.from) || \"\", customer_name:(ctx && ctx.name) || \"\", created:new Date().toISOString()};\n    out.reply = msg(\"confirmed\", {ref, total:d.total});\n    reset(); return out;\n  }\n  reset(); out.reply = msg(\"unknown\"); return out;\n}\nfunction parseProducts(text) {\n  const list = [];\n  for (const line of String(text || \"\").split(/\\r?\\n/)) {\n    const parts = line.split(\"|\").map(x => x.trim());\n    if (parts.length < 3 || !parts[0]) continue;\n    const sku = parts[0].toUpperCase().replace(/[^A-Z0-9._-]/g, \"\").slice(0, 32);\n    const price = parseInt(toAsciiDigits(parts[2]).replace(/[^\\d]/g, \"\"), 10);\n    const stock = parseInt(toAsciiDigits(parts[3] || \"0\").replace(/[^\\d]/g, \"\"), 10);\n    if (!sku || !parts[1] || isNaN(price)) continue;\n    list.push({sku, name:parts[1].slice(0, 100), price, stock:isNaN(stock) ? 0 : stock, details:(parts[4] || \"\").slice(0, 600)});\n  }\n  return list.slice(0, 200);\n}\nconst DEMO_PROFILE = {\n  business:\"ডেমো দোকান\", owner:\"\", lang:\"bn\", fee:60,\n  delivery:\"ঢাকার ভেতরে ১–২ দিন, ঢাকার বাইরে ৩–৫ দিন। ক্যাশ অন ডেলিভারি।\",\n  returns:\"পণ্য হাতে পেয়ে ত্রুটি থাকলে ৩ দিনের মধ্যে বদলানো যাবে।\",\n  hours:\"প্রতিদিন সকাল ১০টা থেকে রাত ৯টা।\", faq:\"\",\n  products:[\n    {sku:\"TSHIRT-01\", name:\"সুতি টি-শার্ট\", price:450, stock:20, details:\"১০০% সুতি, সাইজ M/L/XL।\"},\n    {sku:\"PANJABI-02\", name:\"ঈদ পাঞ্জাবি\", price:1450, stock:8, details:\"কটন-লিনেন, সাইজ ৩৮–৪৪।\"},\n    {sku:\"BAG-03\", name:\"লেদার ব্যাগ\", price:2200, stock:5, details:\"আসল চামড়া, ১ বছর ওয়ারেন্টি।\"}\n  ]\n};\nfunction systemPrompt(profile, stage) {\n  const cat = (profile.products || []).map(p => `- ${p.sku} | ${p.name} | ${p.price} BDT | stock ${p.stock} | ${p.details || \"\"}`).join(\"\\n\");\n  return `You are the WhatsApp sales assistant of the shop \"${profile.business}\" in Bangladesh. Customers write or speak Bangla, Hindi, English or mixed (Banglish/Hinglish).\nClassify the customer's LAST message and reply with ONLY one JSON object, no other text:\n{\"intent\":\"<one of: info, buy, list, delivery, returns, hours, supplier, agent, greet, other>\",\"sku\":\"<product code from the catalog or empty>\",\"qty\":<number or null>,\"lang\":\"<bn|hi|en: the language the customer used; romanized Bangla = bn, romanized Hindi = hi>\",\"answer\":\"<only for greet/other: a short friendly reply in that language>\"}\nRules:\n- info = asks price/stock/details of a product; buy = wants to order/purchase; list = asks what products exist.\n- sku must be exactly one code from the catalog below, or \"\" if unsure. Use the conversation to resolve \"this one\"/\"ওটা\".\n- For \"answer\": use ONLY the shop facts below. Never invent prices, discounts, stock, delivery times or promises. If unknown, say the shop will confirm. Max 2 sentences. Do not answer general-knowledge questions unrelated to the shop; politely steer back to the shop.\nSHOP FACTS\nDelivery fee: ${profile.fee || 0} BDT. Delivery: ${profile.delivery || \"-\"}\nReturns: ${profile.returns || \"-\"}\nHours: ${profile.hours || \"-\"}\nOther info: ${profile.faq || \"-\"}\nCATALOG (code | name | price | stock | details)\n${cat || \"(empty)\"}`;\n}\n// ===== end core =====\n\n// ---- Prepare: দোকানের প্রোফাইল + কথোপকথন লোড করে, AI-কে কী পাঠাবে তা তৈরি করে ----\nconst m = $('Parse Message').item.json;\nconst cfg = m.cfg;\nlet text = m.text || '', voiceFail = false, sttNote = '';\nif (m.type === 'audio') {\n  text = String($json.text || '').trim().slice(0, 1500);\n  if (!text) { voiceFail = true; sttNote = JSON.stringify($json.error || $json).slice(0, 300); }\n}\nconst sd = $getWorkflowStaticData('global');\nconst profile = (sd.profiles && (sd.profiles[m.pnid] || sd.profiles.default)) || DEMO_PROFILE;\nconst st0 = sd.sessions && sd.sessions[m.pnid + ':' + m.from];\nconst st = (st0 && Date.now() - (st0.updated || 0) < 24 * 3600 * 1000) ? st0 : newSession(profile.lang || 'bn');\nconst base = String(cfg.AI_BASE_URL || '').trim().replace(/\\/+$/, '');\nconst s = norm(text);\nconst needAI = !!(base && cfg.AI_MODEL && text && !voiceFail && m.type !== 'unsupported' && st.stage === 'browse' && !CONFIRM.has(s) && !CANCEL.has(s) && !AGENT.has(s));\nconst hist = (st.history || []).slice(-6).map(h => `Customer: ${h.u}\\nShop: ${h.a}`).join('\\n');\nconst user = (hist ? `Conversation so far:\\n${hist}\\n\\n` : '') + `Customer's last message: ${text}`;\nconst aiBody = { model: cfg.AI_MODEL, temperature: 0.2, max_tokens: 400,\n  messages: [{ role: 'system', content: systemPrompt(profile, st.stage) }, { role: 'user', content: user }] };\nreturn { json: { m, text, voiceFail, sttNote, needAI, aiUrl: base + '/chat/completions', aiKey: cfg.AI_API_KEY || 'none', aiBody } };\n",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "d0860a0b-53aa-514d-8538-12432afeff0d",
+   "name": "Prepare",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    760,
+    60
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "a25a33ae-5d93-59eb-8093-39e0eef22c56",
+       "leftValue": "={{ $json.needAI }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   },
+   "id": "cd6fbf5c-9e90-5118-86d8-19d8782e95b4",
+   "name": "Use AI?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    980,
+    60
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.aiUrl }}",
+    "options": {
+     "timeout": 45000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $json.aiKey }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.aiBody) }}"
+   },
+   "id": "2b0e1ad3-f4d3-52e8-a127-0fc3a56968b8",
+   "name": "AI Model (any OpenAI-compatible)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    -40
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// ===== DokanSwar core: language templates, rule classifier, order state machine =====\n// এই অংশ দাম/স্টক/মোট হিসাব নিজে করে। AI শুধু \"কী চাইছে\" (intent) আর কোন পণ্য (sku) প্রস্তাব করে।\nconst T = {\n  hello:[\"আসসালামু আলাইকুম! আমি {shop}-এর এআই সহকারী। পণ্য, দাম, ডেলিভারি বা অর্ডার — যা জানতে চান লিখুন বা ভয়েস পাঠান। (हिन्दी / English-এও বলতে পারেন)\",\"नमस्ते! मैं {shop} की एआई सहायक हूँ। उत्पाद, कीमत, डिलीवरी या ऑर्डर — कुछ भी पूछिए, लिखकर या वॉइस में।\",\"Hello! I'm the AI assistant for {shop}. Ask me about products, prices, delivery or ordering — by text or voice note.\"],\n  choose:[\"আমাদের পণ্য: {names}। কোনটি চান?\",\"हमारे उत्पाद: {names}। कौन सा चाहिए?\",\"Our products: {names}. Which one would you like?\"],\n  info:[\"{name} — দাম {price} টাকা, স্টকে আছে {stock}টি। {details}\\nকিনতে চাইলে লিখুন “{name} নেব”।\",\"{name} — कीमत {price} टका, स्टॉक {stock}। {details}\\nखरीदने के लिए लिखें “{name} चाहिए”।\",\"{name} costs {price} BDT, {stock} in stock. {details}\\nTo buy, say “buy {name}”.\"],\n  delivery:[\"ডেলিভারি চার্জ {fee} টাকা। {text}\",\"डिलीवरी शुल्क {fee} टका। {text}\",\"Delivery charge is {fee} BDT. {text}\"],\n  unknown:[\"দুঃখিত, এই তথ্য দোকান এখনো দেয়নি। মানুষের সাথে কথা বলতে লিখুন “প্রতিনিধি”।\",\"माफ़ कीजिए, यह जानकारी अभी उपलब्ध नहीं है। इंसान से बात करने के लिए लिखें “प्रतिनिधि”।\",\"Sorry, the shop hasn't shared that yet. Type “agent” to reach a person.\"],\n  quantity:[\"{name} কয়টি চান? একটি সংখ্যা লিখুন (যেমন ২)।\",\"{name} कितने चाहिए? एक संख्या लिखिए (जैसे 2)।\",\"How many {name}? Please send a number (e.g. 2).\"],\n  stock:[\"দুঃখিত, এত পরিমাণ এখন নেই। বর্তমান স্টক {stock}টি।\",\"माफ़ कीजिए, इतनी मात्रा उपलब्ध नहीं। स्टॉक {stock}।\",\"Sorry, that quantity isn't available. Current stock is {stock}.\"],\n  buyer:[\"যিনি পণ্যটি নেবেন তাঁর নাম লিখুন।\",\"सामान लेने वाले का नाम लिखिए।\",\"What is the recipient's name?\"],\n  address:[\"ডেলিভারির পূর্ণ ঠিকানা লিখুন (বাড়ি, এলাকা, জেলা)।\",\"डिलीवरी का पूरा पता लिखिए (घर, इलाका, ज़िला)।\",\"Please send the full delivery address (house, area, district).\"],\n  review:[\"অর্ডারের সারাংশ:\\n• {name} × {qty} (প্রতিটি {price} টাকা)\\n• ডেলিভারি {fee} টাকা\\n• মোট {total} টাকা\\n• প্রাপক: {buyer}\\n• ঠিকানা: {address}\\n\\nঅর্ডার দিতে লিখুন “হ্যাঁ” বা “অর্ডার নিশ্চিত”; বাতিল করতে “বাতিল”।\",\"ऑर्डर सारांश:\\n• {name} × {qty} (प्रति {price} टका)\\n• डिलीवरी {fee} टका\\n• कुल {total} टका\\n• प्राप्तकर्ता: {buyer}\\n• पता: {address}\\n\\nपक्का करने के लिए “हाँ” लिखें; रद्द करने के लिए “रद्द”।\",\"Order summary:\\n• {name} × {qty} ({price} BDT each)\\n• Delivery {fee} BDT\\n• Total {total} BDT\\n• Recipient: {buyer}\\n• Address: {address}\\n\\nReply “yes” to confirm or “cancel” to cancel.\"],\n  changed:[\"দাম বা চার্জ বদলেছে। নতুন হিসাব দেখুন।\\n\",\"कीमत या शुल्क बदल गया है। नया हिसाब देखें।\\n\",\"The price or fee changed. Here is the updated total.\\n\"],\n  confirmed:[\"✅ আপনার অর্ডার নিশ্চিত হয়েছে! অর্ডার নম্বর {ref}। মোট {total} টাকা (ক্যাশ অন ডেলিভারি)। ধন্যবাদ!\",\"✅ आपका ऑर्डर पक्का हो गया! ऑर्डर नंबर {ref}। कुल {total} टका। धन्यवाद!\",\"✅ Your order is confirmed! Order number {ref}. Total {total} BDT. Thank you!\"],\n  cancel:[\"অর্ডারের খসড়া বাতিল করা হয়েছে। আর কিছু জানতে চাইলে লিখুন।\",\"ऑर्डर का ड्राफ़्ट रद्द कर दिया गया।\",\"The draft order has been cancelled.\"],\n  lead:[\"ঠিক আছে, দোকানের একজন প্রতিনিধিকে জানানো হয়েছে — শীঘ্রই আপনার সাথে যোগাযোগ করবেন।\",\"ठीक है, दुकान के प्रतिनिधि को सूचित कर दिया गया है — जल्द ही संपर्क करेंगे।\",\"Done — the shop's representative has been notified and will contact you soon.\"],\n  voice_fail:[\"দুঃখিত, ভয়েসটি বুঝতে পারিনি। আবার ভয়েস পাঠান বা লিখে জানান।\",\"माफ़ कीजिए, वॉइस समझ नहीं पाई। फिर से भेजें या लिखकर बताएं।\",\"Sorry, I couldn't understand the voice note. Please resend it or type your message.\"],\n  unsupported:[\"আমি এখন শুধু লেখা আর ভয়েস মেসেজ বুঝি। অনুগ্রহ করে লিখে বা ভয়েসে জানান।\",\"मैं अभी केवल टेक्स्ट और वॉइस संदेश समझती हूँ।\",\"I can only read text and voice messages for now.\"]\n};\nconst LI = {bn:0, hi:1, en:2};\nconst BN_DIGITS = \"০১২৩৪৫৬৭৮৯\";\nfunction say(lang, key, v) {\n  v = Object.assign({}, v || {});\n  if (lang === \"bn\") for (const k of [\"price\",\"stock\",\"qty\",\"fee\",\"total\"]) if (v[k] !== undefined) v[k] = String(v[k]).replace(/\\d/g, d => BN_DIGITS[d]);\n  return T[key][LI[lang] ?? 0].replace(/\\{(\\w+)\\}/g, (_, k) => (v[k] ?? \"\")).replace(/[ \\t]+\\n/g, \"\\n\").trim();\n}\nfunction toAsciiDigits(s) {\n  return String(s).replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966));\n}\nfunction norm(s) {\n  s = toAsciiDigits(String(s || \"\").normalize(\"NFKC\")).toLowerCase().trim();\n  return s.replace(/\\s+/g, \" \").replace(/^[\\s.,!?।؟]+|[\\s.,!?।؟]+$/g, \"\");\n}\nconst CONFIRM = new Set([\"অর্ডার নিশ্চিত\",\"অর্ডার নিশ্চিত করুন\",\"নিশ্চিত\",\"হ্যাঁ\",\"হ্যা\",\"হাঁ\",\"জি\",\"জি হ্যাঁ\",\"ঠিক আছে\",\"কনফার্ম\",\"confirm\",\"confirm order\",\"confirm my order\",\"yes\",\"ok\",\"okay\",\"haan\",\"ha\",\"hya\",\"ji\",\"ऑर्डर पक्का\",\"ऑर्डर पक्का करें\",\"पक्का\",\"हाँ\",\"हां\",\"जी\",\"जी हाँ\",\"ठीक है\"]);\nconst CANCEL = new Set([\"বাতিল\",\"বাতিল করুন\",\"না\",\"cancel\",\"cancel order\",\"no\",\"रद्द\",\"रद्द करें\",\"नहीं\"]);\nconst AGENT = new Set([\"agent\",\"human\",\"প্রতিনিধি\",\"মানুষ\",\"प्रतिनिधि\"]);\nconst WORDS = {\"dui\":2,\"duita\":2,\"tin\":3,\"char\":4,\"pach\":5,\"ek\":1,\"ekta\":1,\"এক\":1,\"একটা\":1,\"একটি\":1,\"দুই\":2,\"দুটি\":2,\"দুটো\":2,\"তিন\":3,\"তিনটি\":3,\"চার\":4,\"চারটি\":4,\"পাঁচ\":5,\"পাঁচটি\":5,\"one\":1,\"two\":2,\"three\":3,\"four\":4,\"five\":5,\"एक\":1,\"दो\":2,\"तीन\":3,\"चार\":4,\"पाँच\":5,\"पांच\":5};\nfunction quantity(text) {\n  const s = norm(text);\n  if (WORDS[s]) return WORDS[s];\n  const m = s.match(/^(\\d{1,3})\\s*(টি|টা|পিস|pcs|pc|piece|pieces|units?|ta|ti|nos|नग|पीस)?$/);\n  if (m) return +m[1] > 0 ? +m[1] : null;\n  if (s.length <= 30) {\n    // ছোট বাক্য: \"২ টা দিন\", \"dui ta lagbe\", \"I need 3\"\n    const nums = s.match(/\\d{1,3}/g);\n    if (nums && nums.length === 1 && +nums[0] > 0) return +nums[0];\n    const w = s.split(\" \").filter(x => WORDS[x]);\n    if (w.length === 1) return WORDS[w[0]];\n  }\n  return null;\n}\nfunction language(text, fallback) {\n  if (/[ঀ-৿]/.test(text)) return \"bn\";\n  if (/[ऀ-ॿ]/.test(text)) return \"hi\";\n  if (/[a-z]/i.test(text)) {\n    if (/\\b(ami|apni|apnar|koto|dam|nibo|nebo|chai|ache|kemon|bhai|vai|taka|koyta|ki)\\b/i.test(text)) return \"bn\";\n    if (/\\b(kya|kitna|kitne|chahiye|hai|nahi|bhaiya|kaise|mujhe|aap)\\b/i.test(text)) return \"hi\";\n    return \"en\";\n  }\n  return fallback || \"bn\";\n}\nconst GROUPS = [\n  [\"agent\",[\"প্রতিনিধি\",\"মানুষের সাথে\",\"agent\",\"human\",\"प्रतिनिधि\",\"insan\"]],\n  [\"supplier\",[\"সরবরাহ\",\"সাপ্লায়ার\",\"পাইকারি\",\"supplier\",\"wholesale\",\"सप्लायर\",\"थोक\"]],\n  [\"delivery\",[\"ডেলিভারি\",\"ডেলিভারী\",\"কুরিয়ার\",\"delivery\",\"shipping\",\"courier\",\"डिलीवरी\"]],\n  [\"returns\",[\"ফেরত\",\"রিটার্ন\",\"বদল\",\"return\",\"refund\",\"exchange\",\"वापस\",\"रिटर्न\"]],\n  [\"hours\",[\"কখন খোলা\",\"খোলা থাকে\",\"সময়\",\"hours\",\"open\",\"timing\",\"समय\",\"खुला\"]],\n  [\"buy\",[\"কিনব\",\"কিনতে\",\"নেব\",\"নিবো\",\"নিব\",\"নিতে চাই\",\"অর্ডার\",\"buy\",\"order\",\"purchase\",\"want\",\"nibo\",\"nebo\",\"खरीद\",\"ऑर्डर\",\"चाहिए\",\"लेना\"]],\n  [\"info\",[\"দাম\",\"কত\",\"স্টক\",\"বিবরণ\",\"price\",\"cost\",\"stock\",\"detail\",\"how much\",\"dam\",\"koto\",\"कीमत\",\"कितने\",\"स्टॉक\"]],\n  [\"list\",[\"পণ্য\",\"তালিকা\",\"কি কি\",\"কী কী\",\"catalog\",\"product\",\"list\",\"menu\",\"उत्पाद\",\"सूची\"]],\n  [\"greet\",[\"হ্যালো\",\"হাই\",\"সালাম\",\"আসসালামু\",\"hello\",\"hi\",\"hey\",\"salam\",\"assalamu\",\"नमस्ते\",\"हेलो\"]]\n];\nfunction rules(text, catalog, last, lang) {\n  const s = norm(text);\n  let matched = catalog.filter(p => s.includes(norm(p.sku)) || s.includes(norm(p.name))).map(p => p.sku);\n  if (!matched.length) {\n    // আংশিক মিল: নামের কোনো শব্দ (যেমন \"টি-শার্ট\") বা কোডের প্রথম অংশ (যেমন \"TSHIRT\")\n    let best = 0, hits = [];\n    for (const p of catalog) {\n      const toks = norm(p.name).split(/[\\s,()/]+/).concat(norm(p.sku).split(/[-_.]/)).filter(t => t.length >= 3 && !/^\\d+$/.test(t));\n      const score = toks.filter(t => s.includes(t)).length;\n      if (score > best) { best = score; hits = [p.sku]; } else if (score && score === best) hits.push(p.sku);\n    }\n    matched = hits;\n  }\n  const sku = matched.length === 1 ? matched[0] : \"\";\n  let intent = \"unknown\";\n  for (const [k, words] of GROUPS) {\n    if (words.some(w => (/^[a-z ]+$/.test(w) ? new RegExp(\"\\\\b\" + w + \"\\\\b\").test(s) : s.includes(w)))) { intent = k; break; }\n  }\n  if (intent === \"unknown\" && sku) intent = \"info\";\n  if (matched.length > 1) return {intent:\"list\", sku:\"\", lang:language(text, lang)};\n  return {intent, sku:(intent === \"buy\" || intent === \"info\") ? (sku || last || \"\") : sku, lang:language(text, lang)};\n}\nconst INTENTS = [\"info\",\"buy\",\"list\",\"delivery\",\"returns\",\"hours\",\"supplier\",\"agent\",\"greet\",\"other\",\"unknown\"];\nfunction parseAI(content, catalog, lang) {\n  if (!content) return null;\n  let s = String(content).replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const a = s.indexOf(\"{\"), b = s.lastIndexOf(\"}\");\n  if (a < 0 || b <= a) return null;\n  try {\n    const j = JSON.parse(s.slice(a, b + 1));\n    const intent = INTENTS.includes(j.intent) ? j.intent : \"unknown\";\n    const skus = new Set(catalog.map(p => p.sku));\n    const sku = skus.has(String(j.sku || \"\").toUpperCase()) ? String(j.sku).toUpperCase() : \"\";\n    const l = [\"bn\",\"hi\",\"en\"].includes(j.lang) ? j.lang : lang;\n    const answer = typeof j.answer === \"string\" ? j.answer.trim().slice(0, 900) : \"\";\n    const qty = Number.isInteger(+j.qty) && +j.qty > 0 && +j.qty < 1000 ? +j.qty : null;\n    return {intent, sku, lang:l, answer, qty};\n  } catch (e) { return null; }\n}\nfunction newSession(lang) { return {stage:\"browse\", lang:lang || \"bn\", last:\"\", draft:{}, history:[], updated:0}; }\n// Returns {reply, order, lead}. Mutates st and profile (stock) — caller persists them.\nfunction respond(profile, st, text, sug, ctx) {\n  const cat = {}; for (const p of profile.products || []) cat[p.sku] = p;\n  const s = norm(text);\n  let lang = st.stage === \"browse\" ? (sug.lang || st.lang) : st.lang;\n  if (![\"bn\",\"hi\",\"en\"].includes(lang)) lang = st.lang || \"bn\";\n  st.lang = lang;\n  const msg = (k, v) => say(lang, k, v);\n  const reset = () => { st.draft = {}; st.stage = \"browse\"; };\n  const names = () => Object.values(cat).filter(p => p.stock > 0).slice(0, 12).map(p => `${p.name} (${lang === \"bn\" ? String(p.price).replace(/\\d/g, d => BN_DIGITS[d]) : p.price}৳)`).join(\", \");\n  const listing = () => Object.keys(cat).length ? msg(\"choose\", {names:names() || Object.values(cat).map(p => p.name).join(\", \")}) : msg(\"unknown\");\n  const out = {reply:\"\", order:null, lead:null};\n  if (CANCEL.has(s) && st.stage !== \"browse\") { reset(); out.reply = msg(\"cancel\"); return out; }\n  if (AGENT.has(s) || (st.stage === \"browse\" && (sug.intent === \"agent\" || sug.intent === \"supplier\"))) {\n    reset();\n    out.lead = {reason: sug.intent === \"supplier\" ? \"supplier\" : \"callback\", text};\n    out.reply = msg(\"lead\"); return out;\n  }\n  if (st.stage === \"browse\") {\n    const p = cat[sug.sku];\n    switch (sug.intent) {\n      case \"delivery\": out.reply = msg(\"delivery\", {fee:profile.fee || 0, text:profile.delivery || \"\"}); return out;\n      case \"returns\": out.reply = profile.returns || msg(\"unknown\"); return out;\n      case \"hours\": out.reply = profile.hours || msg(\"unknown\"); return out;\n      case \"list\": out.reply = listing(); return out;\n      case \"greet\": out.reply = sug.answer || msg(\"hello\", {shop:profile.business}); return out;\n      case \"info\": case \"buy\":\n        if (!p) { out.reply = listing(); return out; }\n        st.last = p.sku;\n        if (sug.intent === \"info\") { out.reply = msg(\"info\", p); return out; }\n        if (p.stock < 1) { out.reply = msg(\"stock\", {stock:0}); return out; }\n        const q0 = sug.qty && +sug.qty > 0 ? +sug.qty : null;\n        st.draft = {sku:p.sku};\n        if (q0 && q0 <= p.stock) { st.draft.qty = q0; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out; }\n        st.stage = \"quantity\"; out.reply = msg(\"quantity\", {name:p.name}); return out;\n      default:\n        out.reply = sug.answer || msg(\"unknown\"); return out;\n    }\n  }\n  const d = st.draft, p = cat[d.sku];\n  if (!p) { reset(); out.reply = msg(\"unknown\"); return out; }\n  if (st.stage === \"quantity\") {\n    const q = quantity(text);\n    if (!q) { out.reply = msg(\"quantity\", {name:p.name}); return out; }\n    if (q > p.stock) { out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    d.qty = q; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out;\n  }\n  if (st.stage === \"buyer\") {\n    const t = String(text).trim();\n    if (t.length < 2 || t.length > 80 || CONFIRM.has(s)) { out.reply = msg(\"buyer\"); return out; }\n    d.buyer = t; st.stage = \"address\"; out.reply = msg(\"address\"); return out;\n  }\n  const quote = () => {\n    Object.assign(d, {name:p.name, price:+p.price, fee:+(profile.fee || 0)});\n    d.total = d.price * d.qty + d.fee;\n    return msg(\"review\", d);\n  };\n  if (st.stage === \"address\") {\n    const t = String(text).trim();\n    if (t.length < 5 || t.length > 240 || CONFIRM.has(s)) { out.reply = msg(\"address\"); return out; }\n    d.address = t; st.stage = \"review\"; out.reply = quote(); return out;\n  }\n  if (st.stage === \"review\") {\n    if (p.stock < d.qty) { st.stage = \"quantity\"; out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    if (d.price !== +p.price || d.fee !== +(profile.fee || 0) || d.name !== p.name) { out.reply = msg(\"changed\") + quote(); return out; }\n    if (!CONFIRM.has(s)) { out.reply = quote(); return out; }\n    const ref = \"DS\" + Date.now().toString(36).toUpperCase().slice(-6);\n    p.stock = p.stock - d.qty;\n    out.order = {ref, sku:p.sku, product:p.name, qty:d.qty, price:d.price, fee:d.fee, total:d.total, buyer:d.buyer, address:d.address,\n                 customer:(ctx && ctx.from) || \"\", customer_name:(ctx && ctx.name) || \"\", created:new Date().toISOString()};\n    out.reply = msg(\"confirmed\", {ref, total:d.total});\n    reset(); return out;\n  }\n  reset(); out.reply = msg(\"unknown\"); return out;\n}\nfunction parseProducts(text) {\n  const list = [];\n  for (const line of String(text || \"\").split(/\\r?\\n/)) {\n    const parts = line.split(\"|\").map(x => x.trim());\n    if (parts.length < 3 || !parts[0]) continue;\n    const sku = parts[0].toUpperCase().replace(/[^A-Z0-9._-]/g, \"\").slice(0, 32);\n    const price = parseInt(toAsciiDigits(parts[2]).replace(/[^\\d]/g, \"\"), 10);\n    const stock = parseInt(toAsciiDigits(parts[3] || \"0\").replace(/[^\\d]/g, \"\"), 10);\n    if (!sku || !parts[1] || isNaN(price)) continue;\n    list.push({sku, name:parts[1].slice(0, 100), price, stock:isNaN(stock) ? 0 : stock, details:(parts[4] || \"\").slice(0, 600)});\n  }\n  return list.slice(0, 200);\n}\nconst DEMO_PROFILE = {\n  business:\"ডেমো দোকান\", owner:\"\", lang:\"bn\", fee:60,\n  delivery:\"ঢাকার ভেতরে ১–২ দিন, ঢাকার বাইরে ৩–৫ দিন। ক্যাশ অন ডেলিভারি।\",\n  returns:\"পণ্য হাতে পেয়ে ত্রুটি থাকলে ৩ দিনের মধ্যে বদলানো যাবে।\",\n  hours:\"প্রতিদিন সকাল ১০টা থেকে রাত ৯টা।\", faq:\"\",\n  products:[\n    {sku:\"TSHIRT-01\", name:\"সুতি টি-শার্ট\", price:450, stock:20, details:\"১০০% সুতি, সাইজ M/L/XL।\"},\n    {sku:\"PANJABI-02\", name:\"ঈদ পাঞ্জাবি\", price:1450, stock:8, details:\"কটন-লিনেন, সাইজ ৩৮–৪৪।\"},\n    {sku:\"BAG-03\", name:\"লেদার ব্যাগ\", price:2200, stock:5, details:\"আসল চামড়া, ১ বছর ওয়ারেন্টি।\"}\n  ]\n};\nfunction systemPrompt(profile, stage) {\n  const cat = (profile.products || []).map(p => `- ${p.sku} | ${p.name} | ${p.price} BDT | stock ${p.stock} | ${p.details || \"\"}`).join(\"\\n\");\n  return `You are the WhatsApp sales assistant of the shop \"${profile.business}\" in Bangladesh. Customers write or speak Bangla, Hindi, English or mixed (Banglish/Hinglish).\nClassify the customer's LAST message and reply with ONLY one JSON object, no other text:\n{\"intent\":\"<one of: info, buy, list, delivery, returns, hours, supplier, agent, greet, other>\",\"sku\":\"<product code from the catalog or empty>\",\"qty\":<number or null>,\"lang\":\"<bn|hi|en: the language the customer used; romanized Bangla = bn, romanized Hindi = hi>\",\"answer\":\"<only for greet/other: a short friendly reply in that language>\"}\nRules:\n- info = asks price/stock/details of a product; buy = wants to order/purchase; list = asks what products exist.\n- sku must be exactly one code from the catalog below, or \"\" if unsure. Use the conversation to resolve \"this one\"/\"ওটা\".\n- For \"answer\": use ONLY the shop facts below. Never invent prices, discounts, stock, delivery times or promises. If unknown, say the shop will confirm. Max 2 sentences. Do not answer general-knowledge questions unrelated to the shop; politely steer back to the shop.\nSHOP FACTS\nDelivery fee: ${profile.fee || 0} BDT. Delivery: ${profile.delivery || \"-\"}\nReturns: ${profile.returns || \"-\"}\nHours: ${profile.hours || \"-\"}\nOther info: ${profile.faq || \"-\"}\nCATALOG (code | name | price | stock | details)\n${cat || \"(empty)\"}`;\n}\n// ===== end core =====\n\n// ---- Brain: AI-এর প্রস্তাব যাচাই করে, অর্ডারের ধাপ চালায়, সব কিছু সংরক্ষণ করে ----\nconst P = $('Prepare').item.json, m = P.m, cfg = m.cfg;\nconst sd = $getWorkflowStaticData('global');\nsd.profiles = sd.profiles || {}; sd.sessions = sd.sessions || {}; sd.orders = sd.orders || []; sd.leads = sd.leads || [];\nconst pkey = sd.profiles[m.pnid] ? m.pnid : 'default';\nif (!sd.profiles[pkey]) sd.profiles[pkey] = JSON.parse(JSON.stringify(DEMO_PROFILE));\nconst profile = sd.profiles[pkey];\nconst key = m.pnid + ':' + m.from;\nlet st = sd.sessions[key];\nif (!st || Date.now() - (st.updated || 0) > 24 * 3600 * 1000) st = newSession(profile.lang || 'bn');\nconst isNew = !(st.history && st.history.length);\nconst catalog = profile.products || [];\nlet sug = null, aiNote = '';\nif (P.needAI) {\n  const content = $json?.choices?.[0]?.message?.content;\n  sug = parseAI(content, catalog, st.lang);\n  if (!sug) aiNote = $json.error ? 'AI error: ' + JSON.stringify($json.error).slice(0, 300) : 'AI reply was not JSON: ' + String(content).slice(0, 200);\n}\nconst rl = rules(P.text, catalog, st.last, st.lang);\nif (!sug) sug = rl;\nelse {\n  if (!sug.sku && rl.sku && (sug.intent === 'info' || sug.intent === 'buy')) sug.sku = rl.sku;\n  if (sug.intent === 'unknown' && rl.intent !== 'unknown') sug = { ...rl, qty: sug.qty };   // AI বুঝতে না পারলে নিয়ম\n  if (/[\\u0980-\\u09ff]/.test(P.text)) sug.lang = 'bn'; else if (/[\\u0900-\\u097f]/.test(P.text)) sug.lang = 'hi';   // লিপি দেখে ভাষা নিশ্চিত\n}\nif (isNew && st.stage === 'browse' && ['unknown', 'other'].includes(sug.intent) && !sug.answer) sug.intent = 'greet';\nlet res;\nif (P.voiceFail) res = { reply: say(st.lang, 'voice_fail'), order: null, lead: null };\nelse if (m.type === 'unsupported') res = { reply: say(st.lang, 'unsupported'), order: null, lead: null };\nelse res = respond(profile, st, P.text, sug, { from: m.from, name: m.name });\nconst reply = res.reply.slice(0, 4000);\nst.history = (st.history || []).concat([{ u: P.text || '[' + m.type + ']', a: reply }]).slice(-8);\nst.updated = Date.now();\nsd.sessions[key] = st;\n// পুরনো কথোপকথন মুছে ফেলা (৭ দিন)\nfor (const k of Object.keys(sd.sessions)) if (Date.now() - (sd.sessions[k].updated || 0) > 7 * 86400000) delete sd.sessions[k];\nlet ownerText = '';\nif (res.order) {\n  sd.orders.unshift({ ...res.order, shop: profile.business, pnid: m.pnid });\n  sd.orders = sd.orders.slice(0, 500);\n  ownerText = `🛒 নতুন অর্ডার ${res.order.ref}\\n${res.order.product} × ${res.order.qty} = ${res.order.total} টাকা (ডেলিভারিসহ)\\nপ্রাপক: ${res.order.buyer}\\nঠিকানা: ${res.order.address}\\nক্রেতার WhatsApp: +${m.from}`;\n}\nif (res.lead) {\n  sd.leads.unshift({ reason: res.lead.reason, text: res.lead.text, customer: m.from, name: m.name, shop: profile.business, pnid: m.pnid, created: new Date().toISOString() });\n  sd.leads = sd.leads.slice(0, 500);\n  ownerText = `📞 ${res.lead.reason === 'supplier' ? 'সরবরাহকারী/পাইকারি' : 'প্রতিনিধি'} চাইছেন: +${m.from} ${m.name || ''}\\nবার্তা: ${res.lead.text}`;\n}\nconst owner = String(profile.owner || '').replace(/[^\\d]/g, '');\nif (!owner || cfg.OWNER_ALERTS === 'off' || owner === m.from) ownerText = '';\nconst wantVoice = cfg.TTS_MODE !== 'off' && cfg.VOICE_REPLY !== 'off' && (cfg.VOICE_REPLY === 'always' || m.type === 'audio');\nconst ttsText = reply.replace(/[•✅🛒📞*_]/g, ' ').replace(/\\n+/g, '। ').replace(/\\s+/g, ' ').trim();\nreturn { json: { cfg, pnid: m.pnid, to: m.from, reply, lang: st.lang, stage: st.stage, intent: sug.intent, sku: sug.sku || '', usedAI: !!(P.needAI && !aiNote), aiNote, sttNote: P.sttNote, wantVoice, ttsText, owner, ownerText } };\n",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "38fe47d5-46bf-5195-9360-3708471be424",
+   "name": "Brain",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1420,
+    60
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.cfg.GRAPH_API_URL }}/{{ $json.pnid }}/messages",
+    "options": {
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $json.cfg.WA_ACCESS_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.to, type: 'text', text: { preview_url: false, body: $json.reply } }) }}"
+   },
+   "id": "f9f8fd60-9f05-5e11-a577-52ea7e789c9c",
+   "name": "Send Text Reply",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1660,
+    -40
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// WhatsApp উত্তর পাঠাতে ব্যর্থ হলে Executions তালিকায় লাল দাগ + কারণ দেখাবে\nconst e = $json.error;\nif (e) {\n  const t = typeof e === 'string' ? e : String(e.message || '') + ' ' + String(e.description || '') + ' ' + JSON.stringify(e.cause || '').slice(0, 200);\n  let hint = '';\n  if (!$('Brain').item.json.cfg.WA_ACCESS_TOKEN) hint = '⚙️ Settings-এ WA_ACCESS_TOKEN খালি — Meta API Setup থেকে টোকেন বসান।';\n  else if (/190|401|OAuth|expired|Session has expired/i.test(t)) hint = 'টোকেন ভুল বা মেয়াদ শেষ (temporary token ২৪ ঘণ্টা চলে) — Meta থেকে নতুন টোকেন নিয়ে Settings-এ বসান।';\n  else if (/131030|not in allowed list|recipient/i.test(t)) hint = 'এই নম্বরটি Meta API Setup-এর \"To\" তালিকায় যোগ করা নেই — Manage phone number list-এ যোগ করুন।';\n  else if (/131047|24 hours|re-engagement/i.test(t)) hint = '২৪ ঘণ্টার বেশি পুরনো কথোপকথন — ক্রেতাকে আবার মেসেজ দিতে বলুন।';\n  else if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(t)) hint = 'ইন্টারনেট/GRAPH_API_URL পরীক্ষা করুন।';\n  throw new Error('WhatsApp উত্তর যায়নি: ' + t.slice(0, 300) + (hint ? '  👉 ' + hint : ''));\n}\nreturn $input.item;\n",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "6b71a888-76ea-51fd-a587-0525098e56cc",
+   "name": "Check WhatsApp Reply",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1880,
+    -40
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c99a3a8e-f03f-50b5-a5bb-6c3f73432b13",
+       "leftValue": "={{ $('Brain').item.json.wantVoice }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   },
+   "id": "9b047cde-2100-508a-a5e3-b370676a76dc",
+   "name": "Voice Reply?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2100,
+    -40
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// উত্তরটিকে কণ্ঠে (mp3) রূপান্তর। free = চাবি ছাড়া টেস্ট কণ্ঠ; api = যেকোনো OpenAI-compatible /audio/speech\nconst out = [];\nfor (const [i, item] of $input.all().entries()) {\n  const b = $('Brain').itemMatching(i).json, cfg = b.cfg;\n  let buf = null, err = '';\n  try {\n    if (cfg.TTS_MODE === 'api') {\n      const base = (cfg.TTS_BASE_URL || cfg.AI_BASE_URL || '').replace(/\\/+$/, '');\n      const r = await this.helpers.httpRequest({ method: 'POST', url: base + '/audio/speech', encoding: 'arraybuffer',\n        headers: { Authorization: 'Bearer ' + (cfg.TTS_API_KEY || cfg.AI_API_KEY || 'none'), 'Content-Type': 'application/json' },\n        body: JSON.stringify({ model: cfg.TTS_MODEL, input: b.ttsText, voice: cfg.TTS_VOICE || 'alloy', response_format: 'mp3' }) });\n      buf = Buffer.from(r);\n    } else {\n      // ছোট ছোট অংশে ভাগ (প্রতি অংশ ~180 অক্ষর)\n      const parts = [], words = b.ttsText.slice(0, 1200).split(' ');\n      let cur = '';\n      for (const w of words) { if ((cur + ' ' + w).length > 180 && cur) { parts.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }\n      if (cur) parts.push(cur);\n      const bufs = [];\n      for (const p of parts) {\n        const url = `${cfg.FREE_TTS_URL}?ie=UTF-8&client=tw-ob&tl=${b.lang}&q=${encodeURIComponent(p)}`;\n        const r = await this.helpers.httpRequest({ method: 'GET', url, encoding: 'arraybuffer', headers: { 'User-Agent': 'Mozilla/5.0' } });\n        bufs.push(Buffer.from(r));\n      }\n      buf = Buffer.concat(bufs);\n    }\n  } catch (e) { err = String(e.message || e); }\n  if (buf && buf.length > 64) {\n    out.push({ json: { pnid: b.pnid, to: b.to, cfg }, binary: { data: await this.helpers.prepareBinaryData(buf, 'reply.mp3', 'audio/mpeg') }, pairedItem: { item: i } });\n  }\n  else out.push({ json: { pnid: b.pnid, to: b.to, cfg, ttsError: err || 'empty audio — TTS settings দেখুন' }, pairedItem: { item: i } });\n  // কণ্ঠ তৈরি না হলে \"Voice Ready?\" এখানেই থামায় — লেখা উত্তর আগেই চলে গেছে; কারণ ttsError-এ দেখা যাবে\n}\nreturn out;\n"
+   },
+   "id": "0c0bea4f-d70f-525f-b812-d3c3e8d263be",
+   "name": "Make Voice (TTS)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2320,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "6c31f995-6d1b-5b1e-9b7c-59e0ed67c7c5",
+       "leftValue": "={{ !$json.ttsError }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   },
+   "id": "9e398238-e4a4-5bdc-8200-87d10879fe10",
+   "name": "Voice Ready?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2540,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.cfg.GRAPH_API_URL }}/{{ $json.pnid }}/media",
+    "options": {
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $json.cfg.WA_ACCESS_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "multipart-form-data",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "messaging_product",
+       "value": "whatsapp"
+      },
+      {
+       "name": "type",
+       "value": "audio/mpeg"
+      },
+      {
+       "parameterType": "formBinaryData",
+       "name": "file",
+       "inputDataFieldName": "data"
+      }
+     ]
+    }
+   },
+   "id": "84e1fca3-b1b2-59c2-b85e-fdbe091ba9e9",
+   "name": "Upload Voice",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2760,
+    -120
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Make Voice (TTS)').item.json.cfg.GRAPH_API_URL }}/{{ $('Make Voice (TTS)').item.json.pnid }}/messages",
+    "options": {
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $('Make Voice (TTS)').item.json.cfg.WA_ACCESS_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $('Make Voice (TTS)').item.json.to, type: 'audio', audio: { id: $json.id } }) }}"
+   },
+   "id": "80b7df97-801d-546a-bb4e-107fee661d77",
+   "name": "Send Voice Reply",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2980,
+    -120
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "85b25ccb-74c5-5c38-8789-78e1929bec94",
+       "leftValue": "={{ !!$json.ownerText }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   },
+   "id": "25a3633f-e15d-5889-8eb2-c71499ca22f7",
+   "name": "Alert Owner?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1660,
+    180
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.cfg.GRAPH_API_URL }}/{{ $json.pnid }}/messages",
+    "options": {
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "=Bearer {{ $json.cfg.WA_ACCESS_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.owner, type: 'text', text: { body: $json.ownerText } }) }}"
+   },
+   "id": "eb3b50dd-a78a-53f1-a50c-774e8ecbf973",
+   "name": "Notify Owner",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1880,
+    180
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// অর্ডার, লিড, পণ্য ও প্রোফাইল দেখার ছোট পেজ:  /webhook/dokan-admin?pin=আপনার_পিন\nconst r = $input.first().json, cfg = r.cfg;\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst page = (title, body, status = 200) => [{ json: { status, html: `<!doctype html><html lang=\"bn\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${esc(title)}</title><style>body{font-family:system-ui,'Noto Sans Bengali',sans-serif;max-width:980px;margin:24px auto;padding:0 14px;color:#1d2b24;background:#f7faf8}h1{font-size:22px}h2{font-size:17px;margin-top:28px;border-bottom:2px solid #1f7a4d;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}td,th{border:1px solid #d5e2da;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e8f3ec}pre{background:#fff;border:1px solid #d5e2da;padding:10px;white-space:pre-wrap}.warn{background:#fff4e5;border:1px solid #f0b46a;padding:10px;border-radius:6px}.ok{background:#e9f7ef;border:1px solid #7cc49a;padding:10px;border-radius:6px}label{display:block;margin-top:14px;font-weight:600}input,select,textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #b9cfc2;border-radius:6px;font:inherit;background:#fff}textarea{min-height:90px}small{color:#5b6f63;font-weight:400}button{margin-top:18px;background:#1f7a4d;color:#fff;border:0;padding:11px 22px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}a{color:#1f7a4d}</style></head><body>${body}</body></html>` } }];\nconst NEEDPIN = () => page('PIN দরকার', `<h1>⚠️ ADMIN_PIN সেট করা নেই</h1><p class=\"warn\">n8n-এ <b>⚙️ Settings</b> নোডে <b>ADMIN_PIN</b>-এ কমপক্ষে ৬ অক্ষরের একটি গোপন পিন লিখুন, Save ও Publish করুন। তারপর ঠিকানার শেষে <code>?pin=আপনার_পিন</code> যোগ করে খুলুন।</p>`, 403);\nconst BADPIN = () => page('ভুল পিন', '<h1>ভুল বা অনুপস্থিত পিন</h1><p>ঠিকানার শেষে <code>?pin=আপনার_পিন</code> দিন (Settings-এর ADMIN_PIN)।</p>', 403);\nif (!cfg.ADMIN_PIN || cfg.ADMIN_PIN.length < 6) return NEEDPIN();\nif (r.pin !== cfg.ADMIN_PIN) return BADPIN();\nconst sd = $getWorkflowStaticData('global');\nconst profiles = sd.profiles || {};\nlet body = `<h1>🛍️ দোকানস্বর — অর্ডার ও প্রোফাইল</h1><p>সময়: ${esc(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }))} (ঢাকা)। নতুন তথ্য দেখতে পেজটি রিফ্রেশ করুন।</p>`;\nif (!Object.keys(profiles).length) body += `<p class=\"warn\">এখনো কোনো প্রোফাইল সংরক্ষণ হয়নি — বট এখন <b>ডেমো দোকান</b>-এর তথ্য দিয়ে চলছে। <a href=\"dokan-profile?pin=${encodeURIComponent(r.pin)}\">প্রোফাইল তৈরি করুন</a></p>`;\nbody += `<p><a href=\"dokan-profile?pin=${encodeURIComponent(r.pin)}\">✏️ প্রোফাইল ও পণ্য বদলান</a></p>`;\nfor (const [k, p] of Object.entries(profiles)) {\n  body += `<h2>প্রোফাইল: ${esc(p.business)} <small>(${k === 'default' ? 'সব নম্বরের জন্য' : 'Phone Number ID ' + esc(k)})</small></h2>\n  <table><tr><th>মালিকের WhatsApp</th><td>${esc(p.owner || '—')}</td></tr><tr><th>ভাষা</th><td>${esc(p.lang)}</td></tr><tr><th>ডেলিভারি চার্জ</th><td>${esc(p.fee)} টাকা</td></tr><tr><th>ডেলিভারি</th><td>${esc(p.delivery)}</td></tr><tr><th>ফেরত নীতি</th><td>${esc(p.returns)}</td></tr><tr><th>সময়</th><td>${esc(p.hours)}</td></tr><tr><th>অন্যান্য তথ্য</th><td>${esc(p.faq)}</td></tr></table>\n  <p>পণ্যের তালিকা (ফর্মে আবার পেস্ট করে বদলাতে পারবেন — স্টক এখানে সর্বশেষ):</p><pre>${esc((p.products || []).map(x => [x.sku, x.name, x.price, x.stock, x.details].join(' | ')).join('\\n'))}</pre>`;\n}\nconst orders = sd.orders || [], leads = sd.leads || [];\nbody += `<h2>অর্ডার (${orders.length})</h2>` + (orders.length ? `<table><tr><th>নম্বর</th><th>সময়</th><th>পণ্য</th><th>পরিমাণ</th><th>মোট</th><th>প্রাপক</th><th>ঠিকানা</th><th>WhatsApp</th></tr>${orders.map(o => `<tr><td>${esc(o.ref)}</td><td>${esc(new Date(o.created).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }))}</td><td>${esc(o.product)}</td><td>${esc(o.qty)}</td><td>${esc(o.total)}৳</td><td>${esc(o.buyer)}</td><td>${esc(o.address)}</td><td>+${esc(o.customer)}</td></tr>`).join('')}</table>` : '<p>এখনো কোনো অর্ডার নেই।</p>');\nbody += `<h2>প্রতিনিধি/সরবরাহকারীর অনুরোধ (${leads.length})</h2>` + (leads.length ? `<table><tr><th>সময়</th><th>ধরন</th><th>নাম</th><th>WhatsApp</th><th>বার্তা</th></tr>${leads.map(l => `<tr><td>${esc(new Date(l.created).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }))}</td><td>${esc(l.reason)}</td><td>${esc(l.name)}</td><td>+${esc(l.customer)}</td><td>${esc(l.text)}</td></tr>`).join('')}</table>` : '<p>কোনো অনুরোধ নেই।</p>');\nbody += `<h2>চলমান কথোপকথন</h2><p>${Object.keys(sd.sessions || {}).length}টি (২৪ ঘণ্টা পর নিজে থেকে নতুন হয়)।</p>`;\nreturn page('দোকানস্বর অ্যাডমিন', body);\n"
+   },
+   "id": "02ab7008-ab86-5b35-89dd-cc583910f57f",
+   "name": "Build Admin Page",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    220
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// প্রোফাইল তৈরি/বদলানোর ফর্ম:  /webhook/dokan-profile?pin=আপনার_পিন\nconst r = $input.first().json, cfg = r.cfg;\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst page = (title, body, status = 200) => [{ json: { status, html: `<!doctype html><html lang=\"bn\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${esc(title)}</title><style>body{font-family:system-ui,'Noto Sans Bengali',sans-serif;max-width:980px;margin:24px auto;padding:0 14px;color:#1d2b24;background:#f7faf8}h1{font-size:22px}h2{font-size:17px;margin-top:28px;border-bottom:2px solid #1f7a4d;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}td,th{border:1px solid #d5e2da;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e8f3ec}pre{background:#fff;border:1px solid #d5e2da;padding:10px;white-space:pre-wrap}.warn{background:#fff4e5;border:1px solid #f0b46a;padding:10px;border-radius:6px}.ok{background:#e9f7ef;border:1px solid #7cc49a;padding:10px;border-radius:6px}label{display:block;margin-top:14px;font-weight:600}input,select,textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #b9cfc2;border-radius:6px;font:inherit;background:#fff}textarea{min-height:90px}small{color:#5b6f63;font-weight:400}button{margin-top:18px;background:#1f7a4d;color:#fff;border:0;padding:11px 22px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}a{color:#1f7a4d}</style></head><body>${body}</body></html>` } }];\nconst NEEDPIN = () => page('PIN দরকার', `<h1>⚠️ ADMIN_PIN সেট করা নেই</h1><p class=\"warn\">n8n-এ <b>⚙️ Settings</b> নোডে <b>ADMIN_PIN</b>-এ কমপক্ষে ৬ অক্ষরের একটি গোপন পিন লিখুন, Save ও Publish করুন। তারপর ঠিকানার শেষে <code>?pin=আপনার_পিন</code> যোগ করে খুলুন।</p>`, 403);\nconst BADPIN = () => page('ভুল পিন', '<h1>ভুল বা অনুপস্থিত পিন</h1><p>ঠিকানার শেষে <code>?pin=আপনার_পিন</code> দিন (Settings-এর ADMIN_PIN)।</p>', 403);\nif (!cfg.ADMIN_PIN || cfg.ADMIN_PIN.length < 6) return NEEDPIN();\nif (r.pin !== cfg.ADMIN_PIN) return BADPIN();\nconst sd = $getWorkflowStaticData('global');\nconst p = (sd.profiles && sd.profiles.default) || { business: '', owner: '', lang: 'bn', fee: 60, delivery: '', returns: '', hours: '', faq: '', products: [] };\nconst prod = (p.products || []).map(x => [x.sku, x.name, x.price, x.stock, x.details].join(' | ')).join('\\n');\nconst opt = v => `<option value=\"${v}\" ${p.lang === v ? 'selected' : ''}>${{ bn: 'বাংলা', hi: 'हिन्दी', en: 'English' }[v]}</option>`;\nconst body = `<h1>🛍️ দোকানের প্রোফাইল তৈরি / আপডেট</h1><p>এই তথ্য দিয়েই WhatsApp এজেন্ট ক্রেতাকে উত্তর দেবে ও অর্ডার নেবে। <a href=\"dokan-admin?pin=${encodeURIComponent(r.pin)}\">অর্ডার পেজ</a></p>\n<form method=\"post\" action=\"dokan-profile\" accept-charset=\"utf-8\"><input type=\"hidden\" name=\"pin\" value=\"${esc(r.pin)}\">\n<label>দোকানের নাম *<input name=\"business\" required maxlength=\"100\" value=\"${esc(p.business)}\"></label>\n<label>মালিকের WhatsApp নম্বর <small>(দেশের কোডসহ, + ছাড়া, যেমন 8801712345678 — নতুন অর্ডার/অনুরোধের খবর এখানে যাবে)</small><input name=\"owner\" inputmode=\"numeric\" value=\"${esc(p.owner)}\"></label>\n<label>প্রধান ভাষা<select name=\"lang\">${opt('bn')}${opt('hi')}${opt('en')}</select></label>\n<label>ডেলিভারি চার্জ (টাকা) *<input name=\"fee\" required inputmode=\"numeric\" value=\"${esc(p.fee)}\"></label>\n<label>ডেলিভারির তথ্য <small>(কোথায়, কত দিনে, কীভাবে টাকা দেবে)</small><textarea name=\"delivery\" maxlength=\"500\">${esc(p.delivery)}</textarea></label>\n<label>ফেরত/বদল নীতি<textarea name=\"returns\" maxlength=\"500\">${esc(p.returns)}</textarea></label>\n<label>খোলার সময়<input name=\"hours\" maxlength=\"250\" value=\"${esc(p.hours)}\"></label>\n<label>অন্যান্য তথ্য / সাধারণ প্রশ্নের উত্তর <small>(AI শুধু এখানকার তথ্য দিয়ে সাধারণ প্রশ্নের উত্তর দেবে)</small><textarea name=\"faq\" maxlength=\"1500\">${esc(p.faq)}</textarea></label>\n<label>পণ্যের তালিকা * <small>— প্রতি লাইনে একটি পণ্য:  কোড | নাম | দাম | স্টক | বিবরণ</small><textarea name=\"products\" required style=\"min-height:200px\" placeholder=\"TSHIRT-01 | সুতি টি-শার্ট | 450 | 20 | ১০০% সুতি, সাইজ M/L/XL\">${esc(prod)}</textarea></label>\n<label>AI API key <small>(ঐচ্ছিক — Groq/অন্য যেকোনো OpenAI-compatible সার্ভিসের চাবি এখানে পেস্ট করুন; খালি রাখলে আগেরটাই থাকবে। এখন: ${sd.aiKey ? 'চাবি দেওয়া আছে ✅' : 'চাবি নেই'})</small><input name=\"ai_key\" type=\"password\" autocomplete=\"off\" placeholder=\"gsk_...\"></label>\n<button type=\"submit\">💾 সংরক্ষণ করুন</button></form>`;\nreturn page('দোকানের প্রোফাইল', body);\n"
+   },
+   "id": "3489d871-59c9-5828-8bdb-587cd984e1c0",
+   "name": "Profile Form",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    400
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// ===== DokanSwar core: language templates, rule classifier, order state machine =====\n// এই অংশ দাম/স্টক/মোট হিসাব নিজে করে। AI শুধু \"কী চাইছে\" (intent) আর কোন পণ্য (sku) প্রস্তাব করে।\nconst T = {\n  hello:[\"আসসালামু আলাইকুম! আমি {shop}-এর এআই সহকারী। পণ্য, দাম, ডেলিভারি বা অর্ডার — যা জানতে চান লিখুন বা ভয়েস পাঠান। (हिन्दी / English-এও বলতে পারেন)\",\"नमस्ते! मैं {shop} की एआई सहायक हूँ। उत्पाद, कीमत, डिलीवरी या ऑर्डर — कुछ भी पूछिए, लिखकर या वॉइस में।\",\"Hello! I'm the AI assistant for {shop}. Ask me about products, prices, delivery or ordering — by text or voice note.\"],\n  choose:[\"আমাদের পণ্য: {names}। কোনটি চান?\",\"हमारे उत्पाद: {names}। कौन सा चाहिए?\",\"Our products: {names}. Which one would you like?\"],\n  info:[\"{name} — দাম {price} টাকা, স্টকে আছে {stock}টি। {details}\\nকিনতে চাইলে লিখুন “{name} নেব”।\",\"{name} — कीमत {price} टका, स्टॉक {stock}। {details}\\nखरीदने के लिए लिखें “{name} चाहिए”।\",\"{name} costs {price} BDT, {stock} in stock. {details}\\nTo buy, say “buy {name}”.\"],\n  delivery:[\"ডেলিভারি চার্জ {fee} টাকা। {text}\",\"डिलीवरी शुल्क {fee} टका। {text}\",\"Delivery charge is {fee} BDT. {text}\"],\n  unknown:[\"দুঃখিত, এই তথ্য দোকান এখনো দেয়নি। মানুষের সাথে কথা বলতে লিখুন “প্রতিনিধি”।\",\"माफ़ कीजिए, यह जानकारी अभी उपलब्ध नहीं है। इंसान से बात करने के लिए लिखें “प्रतिनिधि”।\",\"Sorry, the shop hasn't shared that yet. Type “agent” to reach a person.\"],\n  quantity:[\"{name} কয়টি চান? একটি সংখ্যা লিখুন (যেমন ২)।\",\"{name} कितने चाहिए? एक संख्या लिखिए (जैसे 2)।\",\"How many {name}? Please send a number (e.g. 2).\"],\n  stock:[\"দুঃখিত, এত পরিমাণ এখন নেই। বর্তমান স্টক {stock}টি।\",\"माफ़ कीजिए, इतनी मात्रा उपलब्ध नहीं। स्टॉक {stock}।\",\"Sorry, that quantity isn't available. Current stock is {stock}.\"],\n  buyer:[\"যিনি পণ্যটি নেবেন তাঁর নাম লিখুন।\",\"सामान लेने वाले का नाम लिखिए।\",\"What is the recipient's name?\"],\n  address:[\"ডেলিভারির পূর্ণ ঠিকানা লিখুন (বাড়ি, এলাকা, জেলা)।\",\"डिलीवरी का पूरा पता लिखिए (घर, इलाका, ज़िला)।\",\"Please send the full delivery address (house, area, district).\"],\n  review:[\"অর্ডারের সারাংশ:\\n• {name} × {qty} (প্রতিটি {price} টাকা)\\n• ডেলিভারি {fee} টাকা\\n• মোট {total} টাকা\\n• প্রাপক: {buyer}\\n• ঠিকানা: {address}\\n\\nঅর্ডার দিতে লিখুন “হ্যাঁ” বা “অর্ডার নিশ্চিত”; বাতিল করতে “বাতিল”।\",\"ऑर्डर सारांश:\\n• {name} × {qty} (प्रति {price} टका)\\n• डिलीवरी {fee} टका\\n• कुल {total} टका\\n• प्राप्तकर्ता: {buyer}\\n• पता: {address}\\n\\nपक्का करने के लिए “हाँ” लिखें; रद्द करने के लिए “रद्द”।\",\"Order summary:\\n• {name} × {qty} ({price} BDT each)\\n• Delivery {fee} BDT\\n• Total {total} BDT\\n• Recipient: {buyer}\\n• Address: {address}\\n\\nReply “yes” to confirm or “cancel” to cancel.\"],\n  changed:[\"দাম বা চার্জ বদলেছে। নতুন হিসাব দেখুন।\\n\",\"कीमत या शुल्क बदल गया है। नया हिसाब देखें।\\n\",\"The price or fee changed. Here is the updated total.\\n\"],\n  confirmed:[\"✅ আপনার অর্ডার নিশ্চিত হয়েছে! অর্ডার নম্বর {ref}। মোট {total} টাকা (ক্যাশ অন ডেলিভারি)। ধন্যবাদ!\",\"✅ आपका ऑर्डर पक्का हो गया! ऑर्डर नंबर {ref}। कुल {total} टका। धन्यवाद!\",\"✅ Your order is confirmed! Order number {ref}. Total {total} BDT. Thank you!\"],\n  cancel:[\"অর্ডারের খসড়া বাতিল করা হয়েছে। আর কিছু জানতে চাইলে লিখুন।\",\"ऑर्डर का ड्राफ़्ट रद्द कर दिया गया।\",\"The draft order has been cancelled.\"],\n  lead:[\"ঠিক আছে, দোকানের একজন প্রতিনিধিকে জানানো হয়েছে — শীঘ্রই আপনার সাথে যোগাযোগ করবেন।\",\"ठीक है, दुकान के प्रतिनिधि को सूचित कर दिया गया है — जल्द ही संपर्क करेंगे।\",\"Done — the shop's representative has been notified and will contact you soon.\"],\n  voice_fail:[\"দুঃখিত, ভয়েসটি বুঝতে পারিনি। আবার ভয়েস পাঠান বা লিখে জানান।\",\"माफ़ कीजिए, वॉइस समझ नहीं पाई। फिर से भेजें या लिखकर बताएं।\",\"Sorry, I couldn't understand the voice note. Please resend it or type your message.\"],\n  unsupported:[\"আমি এখন শুধু লেখা আর ভয়েস মেসেজ বুঝি। অনুগ্রহ করে লিখে বা ভয়েসে জানান।\",\"मैं अभी केवल टेक्स्ट और वॉइस संदेश समझती हूँ।\",\"I can only read text and voice messages for now.\"]\n};\nconst LI = {bn:0, hi:1, en:2};\nconst BN_DIGITS = \"০১২৩৪৫৬৭৮৯\";\nfunction say(lang, key, v) {\n  v = Object.assign({}, v || {});\n  if (lang === \"bn\") for (const k of [\"price\",\"stock\",\"qty\",\"fee\",\"total\"]) if (v[k] !== undefined) v[k] = String(v[k]).replace(/\\d/g, d => BN_DIGITS[d]);\n  return T[key][LI[lang] ?? 0].replace(/\\{(\\w+)\\}/g, (_, k) => (v[k] ?? \"\")).replace(/[ \\t]+\\n/g, \"\\n\").trim();\n}\nfunction toAsciiDigits(s) {\n  return String(s).replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966));\n}\nfunction norm(s) {\n  s = toAsciiDigits(String(s || \"\").normalize(\"NFKC\")).toLowerCase().trim();\n  return s.replace(/\\s+/g, \" \").replace(/^[\\s.,!?।؟]+|[\\s.,!?।؟]+$/g, \"\");\n}\nconst CONFIRM = new Set([\"অর্ডার নিশ্চিত\",\"অর্ডার নিশ্চিত করুন\",\"নিশ্চিত\",\"হ্যাঁ\",\"হ্যা\",\"হাঁ\",\"জি\",\"জি হ্যাঁ\",\"ঠিক আছে\",\"কনফার্ম\",\"confirm\",\"confirm order\",\"confirm my order\",\"yes\",\"ok\",\"okay\",\"haan\",\"ha\",\"hya\",\"ji\",\"ऑर्डर पक्का\",\"ऑर्डर पक्का करें\",\"पक्का\",\"हाँ\",\"हां\",\"जी\",\"जी हाँ\",\"ठीक है\"]);\nconst CANCEL = new Set([\"বাতিল\",\"বাতিল করুন\",\"না\",\"cancel\",\"cancel order\",\"no\",\"रद्द\",\"रद्द करें\",\"नहीं\"]);\nconst AGENT = new Set([\"agent\",\"human\",\"প্রতিনিধি\",\"মানুষ\",\"प्रतिनिधि\"]);\nconst WORDS = {\"dui\":2,\"duita\":2,\"tin\":3,\"char\":4,\"pach\":5,\"ek\":1,\"ekta\":1,\"এক\":1,\"একটা\":1,\"একটি\":1,\"দুই\":2,\"দুটি\":2,\"দুটো\":2,\"তিন\":3,\"তিনটি\":3,\"চার\":4,\"চারটি\":4,\"পাঁচ\":5,\"পাঁচটি\":5,\"one\":1,\"two\":2,\"three\":3,\"four\":4,\"five\":5,\"एक\":1,\"दो\":2,\"तीन\":3,\"चार\":4,\"पाँच\":5,\"पांच\":5};\nfunction quantity(text) {\n  const s = norm(text);\n  if (WORDS[s]) return WORDS[s];\n  const m = s.match(/^(\\d{1,3})\\s*(টি|টা|পিস|pcs|pc|piece|pieces|units?|ta|ti|nos|नग|पीस)?$/);\n  if (m) return +m[1] > 0 ? +m[1] : null;\n  if (s.length <= 30) {\n    // ছোট বাক্য: \"২ টা দিন\", \"dui ta lagbe\", \"I need 3\"\n    const nums = s.match(/\\d{1,3}/g);\n    if (nums && nums.length === 1 && +nums[0] > 0) return +nums[0];\n    const w = s.split(\" \").filter(x => WORDS[x]);\n    if (w.length === 1) return WORDS[w[0]];\n  }\n  return null;\n}\nfunction language(text, fallback) {\n  if (/[ঀ-৿]/.test(text)) return \"bn\";\n  if (/[ऀ-ॿ]/.test(text)) return \"hi\";\n  if (/[a-z]/i.test(text)) {\n    if (/\\b(ami|apni|apnar|koto|dam|nibo|nebo|chai|ache|kemon|bhai|vai|taka|koyta|ki)\\b/i.test(text)) return \"bn\";\n    if (/\\b(kya|kitna|kitne|chahiye|hai|nahi|bhaiya|kaise|mujhe|aap)\\b/i.test(text)) return \"hi\";\n    return \"en\";\n  }\n  return fallback || \"bn\";\n}\nconst GROUPS = [\n  [\"agent\",[\"প্রতিনিধি\",\"মানুষের সাথে\",\"agent\",\"human\",\"प्रतिनिधि\",\"insan\"]],\n  [\"supplier\",[\"সরবরাহ\",\"সাপ্লায়ার\",\"পাইকারি\",\"supplier\",\"wholesale\",\"सप्लायर\",\"थोक\"]],\n  [\"delivery\",[\"ডেলিভারি\",\"ডেলিভারী\",\"কুরিয়ার\",\"delivery\",\"shipping\",\"courier\",\"डिलीवरी\"]],\n  [\"returns\",[\"ফেরত\",\"রিটার্ন\",\"বদল\",\"return\",\"refund\",\"exchange\",\"वापस\",\"रिटर्न\"]],\n  [\"hours\",[\"কখন খোলা\",\"খোলা থাকে\",\"সময়\",\"hours\",\"open\",\"timing\",\"समय\",\"खुला\"]],\n  [\"buy\",[\"কিনব\",\"কিনতে\",\"নেব\",\"নিবো\",\"নিব\",\"নিতে চাই\",\"অর্ডার\",\"buy\",\"order\",\"purchase\",\"want\",\"nibo\",\"nebo\",\"खरीद\",\"ऑर्डर\",\"चाहिए\",\"लेना\"]],\n  [\"info\",[\"দাম\",\"কত\",\"স্টক\",\"বিবরণ\",\"price\",\"cost\",\"stock\",\"detail\",\"how much\",\"dam\",\"koto\",\"कीमत\",\"कितने\",\"स्टॉक\"]],\n  [\"list\",[\"পণ্য\",\"তালিকা\",\"কি কি\",\"কী কী\",\"catalog\",\"product\",\"list\",\"menu\",\"उत्पाद\",\"सूची\"]],\n  [\"greet\",[\"হ্যালো\",\"হাই\",\"সালাম\",\"আসসালামু\",\"hello\",\"hi\",\"hey\",\"salam\",\"assalamu\",\"नमस्ते\",\"हेलो\"]]\n];\nfunction rules(text, catalog, last, lang) {\n  const s = norm(text);\n  let matched = catalog.filter(p => s.includes(norm(p.sku)) || s.includes(norm(p.name))).map(p => p.sku);\n  if (!matched.length) {\n    // আংশিক মিল: নামের কোনো শব্দ (যেমন \"টি-শার্ট\") বা কোডের প্রথম অংশ (যেমন \"TSHIRT\")\n    let best = 0, hits = [];\n    for (const p of catalog) {\n      const toks = norm(p.name).split(/[\\s,()/]+/).concat(norm(p.sku).split(/[-_.]/)).filter(t => t.length >= 3 && !/^\\d+$/.test(t));\n      const score = toks.filter(t => s.includes(t)).length;\n      if (score > best) { best = score; hits = [p.sku]; } else if (score && score === best) hits.push(p.sku);\n    }\n    matched = hits;\n  }\n  const sku = matched.length === 1 ? matched[0] : \"\";\n  let intent = \"unknown\";\n  for (const [k, words] of GROUPS) {\n    if (words.some(w => (/^[a-z ]+$/.test(w) ? new RegExp(\"\\\\b\" + w + \"\\\\b\").test(s) : s.includes(w)))) { intent = k; break; }\n  }\n  if (intent === \"unknown\" && sku) intent = \"info\";\n  if (matched.length > 1) return {intent:\"list\", sku:\"\", lang:language(text, lang)};\n  return {intent, sku:(intent === \"buy\" || intent === \"info\") ? (sku || last || \"\") : sku, lang:language(text, lang)};\n}\nconst INTENTS = [\"info\",\"buy\",\"list\",\"delivery\",\"returns\",\"hours\",\"supplier\",\"agent\",\"greet\",\"other\",\"unknown\"];\nfunction parseAI(content, catalog, lang) {\n  if (!content) return null;\n  let s = String(content).replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const a = s.indexOf(\"{\"), b = s.lastIndexOf(\"}\");\n  if (a < 0 || b <= a) return null;\n  try {\n    const j = JSON.parse(s.slice(a, b + 1));\n    const intent = INTENTS.includes(j.intent) ? j.intent : \"unknown\";\n    const skus = new Set(catalog.map(p => p.sku));\n    const sku = skus.has(String(j.sku || \"\").toUpperCase()) ? String(j.sku).toUpperCase() : \"\";\n    const l = [\"bn\",\"hi\",\"en\"].includes(j.lang) ? j.lang : lang;\n    const answer = typeof j.answer === \"string\" ? j.answer.trim().slice(0, 900) : \"\";\n    const qty = Number.isInteger(+j.qty) && +j.qty > 0 && +j.qty < 1000 ? +j.qty : null;\n    return {intent, sku, lang:l, answer, qty};\n  } catch (e) { return null; }\n}\nfunction newSession(lang) { return {stage:\"browse\", lang:lang || \"bn\", last:\"\", draft:{}, history:[], updated:0}; }\n// Returns {reply, order, lead}. Mutates st and profile (stock) — caller persists them.\nfunction respond(profile, st, text, sug, ctx) {\n  const cat = {}; for (const p of profile.products || []) cat[p.sku] = p;\n  const s = norm(text);\n  let lang = st.stage === \"browse\" ? (sug.lang || st.lang) : st.lang;\n  if (![\"bn\",\"hi\",\"en\"].includes(lang)) lang = st.lang || \"bn\";\n  st.lang = lang;\n  const msg = (k, v) => say(lang, k, v);\n  const reset = () => { st.draft = {}; st.stage = \"browse\"; };\n  const names = () => Object.values(cat).filter(p => p.stock > 0).slice(0, 12).map(p => `${p.name} (${lang === \"bn\" ? String(p.price).replace(/\\d/g, d => BN_DIGITS[d]) : p.price}৳)`).join(\", \");\n  const listing = () => Object.keys(cat).length ? msg(\"choose\", {names:names() || Object.values(cat).map(p => p.name).join(\", \")}) : msg(\"unknown\");\n  const out = {reply:\"\", order:null, lead:null};\n  if (CANCEL.has(s) && st.stage !== \"browse\") { reset(); out.reply = msg(\"cancel\"); return out; }\n  if (AGENT.has(s) || (st.stage === \"browse\" && (sug.intent === \"agent\" || sug.intent === \"supplier\"))) {\n    reset();\n    out.lead = {reason: sug.intent === \"supplier\" ? \"supplier\" : \"callback\", text};\n    out.reply = msg(\"lead\"); return out;\n  }\n  if (st.stage === \"browse\") {\n    const p = cat[sug.sku];\n    switch (sug.intent) {\n      case \"delivery\": out.reply = msg(\"delivery\", {fee:profile.fee || 0, text:profile.delivery || \"\"}); return out;\n      case \"returns\": out.reply = profile.returns || msg(\"unknown\"); return out;\n      case \"hours\": out.reply = profile.hours || msg(\"unknown\"); return out;\n      case \"list\": out.reply = listing(); return out;\n      case \"greet\": out.reply = sug.answer || msg(\"hello\", {shop:profile.business}); return out;\n      case \"info\": case \"buy\":\n        if (!p) { out.reply = listing(); return out; }\n        st.last = p.sku;\n        if (sug.intent === \"info\") { out.reply = msg(\"info\", p); return out; }\n        if (p.stock < 1) { out.reply = msg(\"stock\", {stock:0}); return out; }\n        const q0 = sug.qty && +sug.qty > 0 ? +sug.qty : null;\n        st.draft = {sku:p.sku};\n        if (q0 && q0 <= p.stock) { st.draft.qty = q0; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out; }\n        st.stage = \"quantity\"; out.reply = msg(\"quantity\", {name:p.name}); return out;\n      default:\n        out.reply = sug.answer || msg(\"unknown\"); return out;\n    }\n  }\n  const d = st.draft, p = cat[d.sku];\n  if (!p) { reset(); out.reply = msg(\"unknown\"); return out; }\n  if (st.stage === \"quantity\") {\n    const q = quantity(text);\n    if (!q) { out.reply = msg(\"quantity\", {name:p.name}); return out; }\n    if (q > p.stock) { out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    d.qty = q; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out;\n  }\n  if (st.stage === \"buyer\") {\n    const t = String(text).trim();\n    if (t.length < 2 || t.length > 80 || CONFIRM.has(s)) { out.reply = msg(\"buyer\"); return out; }\n    d.buyer = t; st.stage = \"address\"; out.reply = msg(\"address\"); return out;\n  }\n  const quote = () => {\n    Object.assign(d, {name:p.name, price:+p.price, fee:+(profile.fee || 0)});\n    d.total = d.price * d.qty + d.fee;\n    return msg(\"review\", d);\n  };\n  if (st.stage === \"address\") {\n    const t = String(text).trim();\n    if (t.length < 5 || t.length > 240 || CONFIRM.has(s)) { out.reply = msg(\"address\"); return out; }\n    d.address = t; st.stage = \"review\"; out.reply = quote(); return out;\n  }\n  if (st.stage === \"review\") {\n    if (p.stock < d.qty) { st.stage = \"quantity\"; out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    if (d.price !== +p.price || d.fee !== +(profile.fee || 0) || d.name !== p.name) { out.reply = msg(\"changed\") + quote(); return out; }\n    if (!CONFIRM.has(s)) { out.reply = quote(); return out; }\n    const ref = \"DS\" + Date.now().toString(36).toUpperCase().slice(-6);\n    p.stock = p.stock - d.qty;\n    out.order = {ref, sku:p.sku, product:p.name, qty:d.qty, price:d.price, fee:d.fee, total:d.total, buyer:d.buyer, address:d.address,\n                 customer:(ctx && ctx.from) || \"\", customer_name:(ctx && ctx.name) || \"\", created:new Date().toISOString()};\n    out.reply = msg(\"confirmed\", {ref, total:d.total});\n    reset(); return out;\n  }\n  reset(); out.reply = msg(\"unknown\"); return out;\n}\nfunction parseProducts(text) {\n  const list = [];\n  for (const line of String(text || \"\").split(/\\r?\\n/)) {\n    const parts = line.split(\"|\").map(x => x.trim());\n    if (parts.length < 3 || !parts[0]) continue;\n    const sku = parts[0].toUpperCase().replace(/[^A-Z0-9._-]/g, \"\").slice(0, 32);\n    const price = parseInt(toAsciiDigits(parts[2]).replace(/[^\\d]/g, \"\"), 10);\n    const stock = parseInt(toAsciiDigits(parts[3] || \"0\").replace(/[^\\d]/g, \"\"), 10);\n    if (!sku || !parts[1] || isNaN(price)) continue;\n    list.push({sku, name:parts[1].slice(0, 100), price, stock:isNaN(stock) ? 0 : stock, details:(parts[4] || \"\").slice(0, 600)});\n  }\n  return list.slice(0, 200);\n}\nconst DEMO_PROFILE = {\n  business:\"ডেমো দোকান\", owner:\"\", lang:\"bn\", fee:60,\n  delivery:\"ঢাকার ভেতরে ১–২ দিন, ঢাকার বাইরে ৩–৫ দিন। ক্যাশ অন ডেলিভারি।\",\n  returns:\"পণ্য হাতে পেয়ে ত্রুটি থাকলে ৩ দিনের মধ্যে বদলানো যাবে।\",\n  hours:\"প্রতিদিন সকাল ১০টা থেকে রাত ৯টা।\", faq:\"\",\n  products:[\n    {sku:\"TSHIRT-01\", name:\"সুতি টি-শার্ট\", price:450, stock:20, details:\"১০০% সুতি, সাইজ M/L/XL।\"},\n    {sku:\"PANJABI-02\", name:\"ঈদ পাঞ্জাবি\", price:1450, stock:8, details:\"কটন-লিনেন, সাইজ ৩৮–৪৪।\"},\n    {sku:\"BAG-03\", name:\"লেদার ব্যাগ\", price:2200, stock:5, details:\"আসল চামড়া, ১ বছর ওয়ারেন্টি।\"}\n  ]\n};\nfunction systemPrompt(profile, stage) {\n  const cat = (profile.products || []).map(p => `- ${p.sku} | ${p.name} | ${p.price} BDT | stock ${p.stock} | ${p.details || \"\"}`).join(\"\\n\");\n  return `You are the WhatsApp sales assistant of the shop \"${profile.business}\" in Bangladesh. Customers write or speak Bangla, Hindi, English or mixed (Banglish/Hinglish).\nClassify the customer's LAST message and reply with ONLY one JSON object, no other text:\n{\"intent\":\"<one of: info, buy, list, delivery, returns, hours, supplier, agent, greet, other>\",\"sku\":\"<product code from the catalog or empty>\",\"qty\":<number or null>,\"lang\":\"<bn|hi|en: the language the customer used; romanized Bangla = bn, romanized Hindi = hi>\",\"answer\":\"<only for greet/other: a short friendly reply in that language>\"}\nRules:\n- info = asks price/stock/details of a product; buy = wants to order/purchase; list = asks what products exist.\n- sku must be exactly one code from the catalog below, or \"\" if unsure. Use the conversation to resolve \"this one\"/\"ওটা\".\n- For \"answer\": use ONLY the shop facts below. Never invent prices, discounts, stock, delivery times or promises. If unknown, say the shop will confirm. Max 2 sentences. Do not answer general-knowledge questions unrelated to the shop; politely steer back to the shop.\nSHOP FACTS\nDelivery fee: ${profile.fee || 0} BDT. Delivery: ${profile.delivery || \"-\"}\nReturns: ${profile.returns || \"-\"}\nHours: ${profile.hours || \"-\"}\nOther info: ${profile.faq || \"-\"}\nCATALOG (code | name | price | stock | details)\n${cat || \"(empty)\"}`;\n}\n// ===== end core =====\n\n// ফর্ম থেকে দোকানের তথ্য সংরক্ষণ\nconst r = $input.first().json, cfg = r.cfg, f = r.form;\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst page = (title, body, status = 200) => [{ json: { status, html: `<!doctype html><html lang=\"bn\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${esc(title)}</title><style>body{font-family:system-ui,'Noto Sans Bengali',sans-serif;max-width:980px;margin:24px auto;padding:0 14px;color:#1d2b24;background:#f7faf8}h1{font-size:22px}h2{font-size:17px;margin-top:28px;border-bottom:2px solid #1f7a4d;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}td,th{border:1px solid #d5e2da;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e8f3ec}pre{background:#fff;border:1px solid #d5e2da;padding:10px;white-space:pre-wrap}.warn{background:#fff4e5;border:1px solid #f0b46a;padding:10px;border-radius:6px}.ok{background:#e9f7ef;border:1px solid #7cc49a;padding:10px;border-radius:6px}label{display:block;margin-top:14px;font-weight:600}input,select,textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #b9cfc2;border-radius:6px;font:inherit;background:#fff}textarea{min-height:90px}small{color:#5b6f63;font-weight:400}button{margin-top:18px;background:#1f7a4d;color:#fff;border:0;padding:11px 22px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}a{color:#1f7a4d}</style></head><body>${body}</body></html>` } }];\nconst NEEDPIN = () => page('PIN দরকার', `<h1>⚠️ ADMIN_PIN সেট করা নেই</h1><p class=\"warn\">n8n-এ <b>⚙️ Settings</b> নোডে <b>ADMIN_PIN</b>-এ কমপক্ষে ৬ অক্ষরের একটি গোপন পিন লিখুন, Save ও Publish করুন। তারপর ঠিকানার শেষে <code>?pin=আপনার_পিন</code> যোগ করে খুলুন।</p>`, 403);\nconst BADPIN = () => page('ভুল পিন', '<h1>ভুল বা অনুপস্থিত পিন</h1><p>ঠিকানার শেষে <code>?pin=আপনার_পিন</code> দিন (Settings-এর ADMIN_PIN)।</p>', 403);\nif (!cfg.ADMIN_PIN || cfg.ADMIN_PIN.length < 6) return NEEDPIN();\nconst pin = String(f.pin || '').trim();\nif (pin !== cfg.ADMIN_PIN) return BADPIN();\nconst back = `<p><a href=\"dokan-profile?pin=${encodeURIComponent(pin)}\">← ফর্মে ফিরে যান</a></p>`;\nconst products = parseProducts(f.products);\nif (!products.length) return page('পণ্য পড়া যায়নি', `<h1>❌ পণ্যের তালিকা পড়া যায়নি</h1><p class=\"warn\">প্রতি লাইনে লিখুন:<br><code>কোড | নাম | দাম | স্টক | বিবরণ</code><br>যেমন: <code>TSHIRT-01 | সুতি টি-শার্ট | 450 | 20 | সাইজ M/L/XL</code></p>${back}`, 422);\nconst profile = {\n  business: String(f.business || 'আমার দোকান').trim().slice(0, 100) || 'আমার দোকান',\n  owner: String(f.owner || '').replace(/[^\\d]/g, '').slice(0, 15),\n  lang: ['bn', 'hi', 'en'].includes(f.lang) ? f.lang : 'bn',\n  fee: Math.max(0, parseInt(toAsciiDigits(String(f.fee || '0')).replace(/[^\\d]/g, ''), 10) || 0),\n  delivery: String(f.delivery || '').slice(0, 500), returns: String(f.returns || '').slice(0, 500),\n  hours: String(f.hours || '').slice(0, 250), faq: String(f.faq || '').slice(0, 1500), products,\n  updated: new Date().toISOString()\n};\nconst sd = $getWorkflowStaticData('global');\nsd.profiles = sd.profiles || {};\nsd.profiles.default = profile;\nconst newKey = String(f.ai_key || '').trim();\nif (newKey) sd.aiKey = newKey.slice(0, 300);\nreturn page('সংরক্ষিত', `<h1>✅ প্রোফাইল সংরক্ষিত হয়েছে</h1><p class=\"ok\"><b>${esc(profile.business)}</b> — ${products.length}টি পণ্য, ডেলিভারি চার্জ ${profile.fee} টাকা। এখন থেকে WhatsApp এজেন্ট এই তথ্য ব্যবহার করবে। আপনার WhatsApp থেকে “হ্যালো” লিখে পরীক্ষা করুন।</p>${back}<p><a href=\"dokan-admin?pin=${encodeURIComponent(pin)}\">অর্ডার পেজ দেখুন →</a></p>`);\n"
+   },
+   "id": "97f6a1af-895c-586d-a65f-769e68b1845e",
+   "name": "Save Profile",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    580
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// ডেমো পেজ: /webhook/dokan-demo  — লিখুন বা 🎤 চেপে কথা বলুন\nconst html = String.raw`<!doctype html><html lang=\"bn\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>দোকানস্বর ডেমো</title>\n<style>body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#e5ddd5;height:100vh;display:flex;flex-direction:column}header{background:#075e54;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header b{flex:1;font-size:17px}select,header button{border:0;border-radius:6px;padding:6px 8px;font:inherit}#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.m{max-width:78%;padding:8px 11px;border-radius:9px;white-space:pre-wrap;line-height:1.45;box-shadow:0 1px 1px #0002}.u{align-self:flex-end;background:#dcf8c6}.b{align-self:flex-start;background:#fff}form{display:flex;gap:8px;padding:10px;background:#f0f0f0}#t{flex:1;padding:11px;border-radius:22px;border:1px solid #ccc;font:inherit}form button{width:46px;height:46px;border-radius:50%;border:0;background:#075e54;color:#fff;font-size:19px;cursor:pointer}#mic.on{background:#c62828}#call.on{background:#c62828!important}small{opacity:.8}</style></head><body>\n<header><b>🛍️ দোকানস্বর এআই — ডেমো<br><small id=\"st\">লিখুন বা 🎤 চেপে কথা বলুন</small></b>\n<select id=\"lang\"><option value=\"bn-BD\">বাংলা</option><option value=\"hi-IN\">हिन्दी</option><option value=\"en-US\">English</option></select>\n<label style=\"font-size:13px\"><input type=\"checkbox\" id=\"voice\" checked> 🔊</label><button id=\"call\" title=\"কল মোড\" style=\"background:#25d366;color:#fff;font-weight:600\">📞 কল</button><button id=\"reset\" title=\"নতুন কথোপকথন\">↺</button></header>\n<div id=\"log\"></div>\n<form id=\"f\"><button type=\"button\" id=\"mic\" title=\"কথা বলুন\">🎤</button><input id=\"t\" autocomplete=\"off\" placeholder=\"যেমন: কি কি পণ্য আছে?\"><button>➤</button></form>\n<script>\nconst log=document.getElementById('log'),t=document.getElementById('t'),st=document.getElementById('st');\nlet user=null;try{user=localStorage.getItem('dsu')}catch(e){}if(!user){user='u'+Math.random().toString(36).slice(2,9);try{localStorage.setItem('dsu',user)}catch(e){}}\nfunction add(txt,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=1e9}\nlet q=[],playing=false;\nfunction speak(txt,lang){if(!document.getElementById('voice').checked&&!callOn)return;const clean=txt.replace(/[•✅🛒📞*_]/g,' ').replace(/\\n+/g,'। ').slice(0,900);const words=clean.split(' ');let cur='';for(const w of words){if((cur+' '+w).length>180&&cur){q.push([cur,lang]);cur=w}else cur=cur?cur+' '+w:w}if(cur)q.push([cur,lang]);if(!playing)next()}\nfunction next(){const it=q.shift();if(!it){playing=false;if(callOn)setTimeout(listen,300);return}playing=true;const a=new Audio('dokan-demo-tts?tl='+it[1]+'&q='+encodeURIComponent(it[0]));a.onended=next;a.onerror=()=>{try{const u=new SpeechSynthesisUtterance(it[0]);u.lang=it[1];const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(it[1]));if(v)u.voice=v;else{st.textContent='⚠️ কণ্ঠ পাওয়া যাচ্ছে না — Microsoft Edge-এ খুলুন';}u.onend=next;u.onerror=next;speechSynthesis.speak(u)}catch(e){next()}};a.play().catch(a.onerror)}\nasync function send(text,reset){if(text)add(text,'u');st.textContent='ভাবছি…';try{const r=await fetch('dokan-demo-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,user,reset})});const j=await r.json();add(j.reply,'b');lastLang=j.lang;speak(j.reply,j.lang);st.textContent=j.ai?'AI চালু':'নিয়মভিত্তিক মোড (AI চাবি ছাড়া)'}catch(e){add('সংযোগে সমস্যা: '+e.message,'b');st.textContent='ত্রুটি'}}\nlet callOn=false,lastLang='bn',crec=null;const callBtn=document.getElementById('call');\nfunction listen(){if(!callOn||playing||crec)return;const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){alert('এই ব্রাউজারে ভয়েস নেই — Chrome বা Edge ব্যবহার করুন।');endCall();return}\ncrec=new S();crec.lang=document.getElementById('lang').value;crec.interimResults=false;let got=false;\ncrec.onresult=e=>{got=true;const s=e.results[0][0].transcript;crec=null;send(s)};\ncrec.onerror=e=>{if(e.error==='not-allowed'){alert('মাইকের অনুমতি দিন (ঠিকানার পাশের 🔒 → Microphone → Allow)');endCall()}};\ncrec.onend=()=>{const was=got;crec=null;if(callOn&&!was&&!playing)setTimeout(listen,250)};\nst.textContent='📞 কলে আছেন — শুনছি, কথা বলুন…';crec.start()}\nfunction endCall(){callOn=false;callBtn.classList.remove('on');callBtn.textContent='📞 কল';try{crec&&crec.abort()}catch(e){}crec=null;q=[];st.textContent='কল শেষ'}\ncallBtn.onclick=()=>{if(callOn){endCall();return}callOn=true;callBtn.classList.add('on');callBtn.textContent='📴 কল কাটুন';q=[];listen()};\ndocument.getElementById('f').onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return;t.value='';send(v)};\ndocument.getElementById('reset').onclick=()=>{log.innerHTML='';send('',true)};\nconst SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');let rec=null;\nmic.onclick=()=>{if(!SR){alert('এই ব্রাউজারে ভয়েস নেই — Chrome বা Edge ব্যবহার করুন।');return}if(rec){rec.stop();return}rec=new SR();rec.lang=document.getElementById('lang').value;rec.interimResults=false;rec.onresult=e=>{const s=e.results[0][0].transcript;send(s)};rec.onend=()=>{rec=null;mic.classList.remove('on');st.textContent='লিখুন বা 🎤 চেপে কথা বলুন'};rec.onerror=e=>{st.textContent='মাইক: '+e.error};mic.classList.add('on');st.textContent='শুনছি… কথা বলুন';rec.start()};\nsend('',false);\n</script></body></html>`;\nreturn [{ json: { status: 200, html } }];\n"
+   },
+   "id": "bce20c63-7d45-557f-9388-d18c3cb4008b",
+   "name": "Demo Page",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    760
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// ===== DokanSwar core: language templates, rule classifier, order state machine =====\n// এই অংশ দাম/স্টক/মোট হিসাব নিজে করে। AI শুধু \"কী চাইছে\" (intent) আর কোন পণ্য (sku) প্রস্তাব করে।\nconst T = {\n  hello:[\"আসসালামু আলাইকুম! আমি {shop}-এর এআই সহকারী। পণ্য, দাম, ডেলিভারি বা অর্ডার — যা জানতে চান লিখুন বা ভয়েস পাঠান। (हिन्दी / English-এও বলতে পারেন)\",\"नमस्ते! मैं {shop} की एआई सहायक हूँ। उत्पाद, कीमत, डिलीवरी या ऑर्डर — कुछ भी पूछिए, लिखकर या वॉइस में।\",\"Hello! I'm the AI assistant for {shop}. Ask me about products, prices, delivery or ordering — by text or voice note.\"],\n  choose:[\"আমাদের পণ্য: {names}। কোনটি চান?\",\"हमारे उत्पाद: {names}। कौन सा चाहिए?\",\"Our products: {names}. Which one would you like?\"],\n  info:[\"{name} — দাম {price} টাকা, স্টকে আছে {stock}টি। {details}\\nকিনতে চাইলে লিখুন “{name} নেব”।\",\"{name} — कीमत {price} टका, स्टॉक {stock}। {details}\\nखरीदने के लिए लिखें “{name} चाहिए”।\",\"{name} costs {price} BDT, {stock} in stock. {details}\\nTo buy, say “buy {name}”.\"],\n  delivery:[\"ডেলিভারি চার্জ {fee} টাকা। {text}\",\"डिलीवरी शुल्क {fee} टका। {text}\",\"Delivery charge is {fee} BDT. {text}\"],\n  unknown:[\"দুঃখিত, এই তথ্য দোকান এখনো দেয়নি। মানুষের সাথে কথা বলতে লিখুন “প্রতিনিধি”।\",\"माफ़ कीजिए, यह जानकारी अभी उपलब्ध नहीं है। इंसान से बात करने के लिए लिखें “प्रतिनिधि”।\",\"Sorry, the shop hasn't shared that yet. Type “agent” to reach a person.\"],\n  quantity:[\"{name} কয়টি চান? একটি সংখ্যা লিখুন (যেমন ২)।\",\"{name} कितने चाहिए? एक संख्या लिखिए (जैसे 2)।\",\"How many {name}? Please send a number (e.g. 2).\"],\n  stock:[\"দুঃখিত, এত পরিমাণ এখন নেই। বর্তমান স্টক {stock}টি।\",\"माफ़ कीजिए, इतनी मात्रा उपलब्ध नहीं। स्टॉक {stock}।\",\"Sorry, that quantity isn't available. Current stock is {stock}.\"],\n  buyer:[\"যিনি পণ্যটি নেবেন তাঁর নাম লিখুন।\",\"सामान लेने वाले का नाम लिखिए।\",\"What is the recipient's name?\"],\n  address:[\"ডেলিভারির পূর্ণ ঠিকানা লিখুন (বাড়ি, এলাকা, জেলা)।\",\"डिलीवरी का पूरा पता लिखिए (घर, इलाका, ज़िला)।\",\"Please send the full delivery address (house, area, district).\"],\n  review:[\"অর্ডারের সারাংশ:\\n• {name} × {qty} (প্রতিটি {price} টাকা)\\n• ডেলিভারি {fee} টাকা\\n• মোট {total} টাকা\\n• প্রাপক: {buyer}\\n• ঠিকানা: {address}\\n\\nঅর্ডার দিতে লিখুন “হ্যাঁ” বা “অর্ডার নিশ্চিত”; বাতিল করতে “বাতিল”।\",\"ऑर्डर सारांश:\\n• {name} × {qty} (प्रति {price} टका)\\n• डिलीवरी {fee} टका\\n• कुल {total} टका\\n• प्राप्तकर्ता: {buyer}\\n• पता: {address}\\n\\nपक्का करने के लिए “हाँ” लिखें; रद्द करने के लिए “रद्द”।\",\"Order summary:\\n• {name} × {qty} ({price} BDT each)\\n• Delivery {fee} BDT\\n• Total {total} BDT\\n• Recipient: {buyer}\\n• Address: {address}\\n\\nReply “yes” to confirm or “cancel” to cancel.\"],\n  changed:[\"দাম বা চার্জ বদলেছে। নতুন হিসাব দেখুন।\\n\",\"कीमत या शुल्क बदल गया है। नया हिसाब देखें।\\n\",\"The price or fee changed. Here is the updated total.\\n\"],\n  confirmed:[\"✅ আপনার অর্ডার নিশ্চিত হয়েছে! অর্ডার নম্বর {ref}। মোট {total} টাকা (ক্যাশ অন ডেলিভারি)। ধন্যবাদ!\",\"✅ आपका ऑर्डर पक्का हो गया! ऑर्डर नंबर {ref}। कुल {total} टका। धन्यवाद!\",\"✅ Your order is confirmed! Order number {ref}. Total {total} BDT. Thank you!\"],\n  cancel:[\"অর্ডারের খসড়া বাতিল করা হয়েছে। আর কিছু জানতে চাইলে লিখুন।\",\"ऑर्डर का ड्राफ़्ट रद्द कर दिया गया।\",\"The draft order has been cancelled.\"],\n  lead:[\"ঠিক আছে, দোকানের একজন প্রতিনিধিকে জানানো হয়েছে — শীঘ্রই আপনার সাথে যোগাযোগ করবেন।\",\"ठीक है, दुकान के प्रतिनिधि को सूचित कर दिया गया है — जल्द ही संपर्क करेंगे।\",\"Done — the shop's representative has been notified and will contact you soon.\"],\n  voice_fail:[\"দুঃখিত, ভয়েসটি বুঝতে পারিনি। আবার ভয়েস পাঠান বা লিখে জানান।\",\"माफ़ कीजिए, वॉइस समझ नहीं पाई। फिर से भेजें या लिखकर बताएं।\",\"Sorry, I couldn't understand the voice note. Please resend it or type your message.\"],\n  unsupported:[\"আমি এখন শুধু লেখা আর ভয়েস মেসেজ বুঝি। অনুগ্রহ করে লিখে বা ভয়েসে জানান।\",\"मैं अभी केवल टेक्स्ट और वॉइस संदेश समझती हूँ।\",\"I can only read text and voice messages for now.\"]\n};\nconst LI = {bn:0, hi:1, en:2};\nconst BN_DIGITS = \"০১২৩৪৫৬৭৮৯\";\nfunction say(lang, key, v) {\n  v = Object.assign({}, v || {});\n  if (lang === \"bn\") for (const k of [\"price\",\"stock\",\"qty\",\"fee\",\"total\"]) if (v[k] !== undefined) v[k] = String(v[k]).replace(/\\d/g, d => BN_DIGITS[d]);\n  return T[key][LI[lang] ?? 0].replace(/\\{(\\w+)\\}/g, (_, k) => (v[k] ?? \"\")).replace(/[ \\t]+\\n/g, \"\\n\").trim();\n}\nfunction toAsciiDigits(s) {\n  return String(s).replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966));\n}\nfunction norm(s) {\n  s = toAsciiDigits(String(s || \"\").normalize(\"NFKC\")).toLowerCase().trim();\n  return s.replace(/\\s+/g, \" \").replace(/^[\\s.,!?।؟]+|[\\s.,!?।؟]+$/g, \"\");\n}\nconst CONFIRM = new Set([\"অর্ডার নিশ্চিত\",\"অর্ডার নিশ্চিত করুন\",\"নিশ্চিত\",\"হ্যাঁ\",\"হ্যা\",\"হাঁ\",\"জি\",\"জি হ্যাঁ\",\"ঠিক আছে\",\"কনফার্ম\",\"confirm\",\"confirm order\",\"confirm my order\",\"yes\",\"ok\",\"okay\",\"haan\",\"ha\",\"hya\",\"ji\",\"ऑर्डर पक्का\",\"ऑर्डर पक्का करें\",\"पक्का\",\"हाँ\",\"हां\",\"जी\",\"जी हाँ\",\"ठीक है\"]);\nconst CANCEL = new Set([\"বাতিল\",\"বাতিল করুন\",\"না\",\"cancel\",\"cancel order\",\"no\",\"रद्द\",\"रद्द करें\",\"नहीं\"]);\nconst AGENT = new Set([\"agent\",\"human\",\"প্রতিনিধি\",\"মানুষ\",\"प्रतिनिधि\"]);\nconst WORDS = {\"dui\":2,\"duita\":2,\"tin\":3,\"char\":4,\"pach\":5,\"ek\":1,\"ekta\":1,\"এক\":1,\"একটা\":1,\"একটি\":1,\"দুই\":2,\"দুটি\":2,\"দুটো\":2,\"তিন\":3,\"তিনটি\":3,\"চার\":4,\"চারটি\":4,\"পাঁচ\":5,\"পাঁচটি\":5,\"one\":1,\"two\":2,\"three\":3,\"four\":4,\"five\":5,\"एक\":1,\"दो\":2,\"तीन\":3,\"चार\":4,\"पाँच\":5,\"पांच\":5};\nfunction quantity(text) {\n  const s = norm(text);\n  if (WORDS[s]) return WORDS[s];\n  const m = s.match(/^(\\d{1,3})\\s*(টি|টা|পিস|pcs|pc|piece|pieces|units?|ta|ti|nos|नग|पीस)?$/);\n  if (m) return +m[1] > 0 ? +m[1] : null;\n  if (s.length <= 30) {\n    // ছোট বাক্য: \"২ টা দিন\", \"dui ta lagbe\", \"I need 3\"\n    const nums = s.match(/\\d{1,3}/g);\n    if (nums && nums.length === 1 && +nums[0] > 0) return +nums[0];\n    const w = s.split(\" \").filter(x => WORDS[x]);\n    if (w.length === 1) return WORDS[w[0]];\n  }\n  return null;\n}\nfunction language(text, fallback) {\n  if (/[ঀ-৿]/.test(text)) return \"bn\";\n  if (/[ऀ-ॿ]/.test(text)) return \"hi\";\n  if (/[a-z]/i.test(text)) {\n    if (/\\b(ami|apni|apnar|koto|dam|nibo|nebo|chai|ache|kemon|bhai|vai|taka|koyta|ki)\\b/i.test(text)) return \"bn\";\n    if (/\\b(kya|kitna|kitne|chahiye|hai|nahi|bhaiya|kaise|mujhe|aap)\\b/i.test(text)) return \"hi\";\n    return \"en\";\n  }\n  return fallback || \"bn\";\n}\nconst GROUPS = [\n  [\"agent\",[\"প্রতিনিধি\",\"মানুষের সাথে\",\"agent\",\"human\",\"प्रतिनिधि\",\"insan\"]],\n  [\"supplier\",[\"সরবরাহ\",\"সাপ্লায়ার\",\"পাইকারি\",\"supplier\",\"wholesale\",\"सप्लायर\",\"थोक\"]],\n  [\"delivery\",[\"ডেলিভারি\",\"ডেলিভারী\",\"কুরিয়ার\",\"delivery\",\"shipping\",\"courier\",\"डिलीवरी\"]],\n  [\"returns\",[\"ফেরত\",\"রিটার্ন\",\"বদল\",\"return\",\"refund\",\"exchange\",\"वापस\",\"रिटर्न\"]],\n  [\"hours\",[\"কখন খোলা\",\"খোলা থাকে\",\"সময়\",\"hours\",\"open\",\"timing\",\"समय\",\"खुला\"]],\n  [\"buy\",[\"কিনব\",\"কিনতে\",\"নেব\",\"নিবো\",\"নিব\",\"নিতে চাই\",\"অর্ডার\",\"buy\",\"order\",\"purchase\",\"want\",\"nibo\",\"nebo\",\"खरीद\",\"ऑर्डर\",\"चाहिए\",\"लेना\"]],\n  [\"info\",[\"দাম\",\"কত\",\"স্টক\",\"বিবরণ\",\"price\",\"cost\",\"stock\",\"detail\",\"how much\",\"dam\",\"koto\",\"कीमत\",\"कितने\",\"स्टॉक\"]],\n  [\"list\",[\"পণ্য\",\"তালিকা\",\"কি কি\",\"কী কী\",\"catalog\",\"product\",\"list\",\"menu\",\"उत्पाद\",\"सूची\"]],\n  [\"greet\",[\"হ্যালো\",\"হাই\",\"সালাম\",\"আসসালামু\",\"hello\",\"hi\",\"hey\",\"salam\",\"assalamu\",\"नमस्ते\",\"हेलो\"]]\n];\nfunction rules(text, catalog, last, lang) {\n  const s = norm(text);\n  let matched = catalog.filter(p => s.includes(norm(p.sku)) || s.includes(norm(p.name))).map(p => p.sku);\n  if (!matched.length) {\n    // আংশিক মিল: নামের কোনো শব্দ (যেমন \"টি-শার্ট\") বা কোডের প্রথম অংশ (যেমন \"TSHIRT\")\n    let best = 0, hits = [];\n    for (const p of catalog) {\n      const toks = norm(p.name).split(/[\\s,()/]+/).concat(norm(p.sku).split(/[-_.]/)).filter(t => t.length >= 3 && !/^\\d+$/.test(t));\n      const score = toks.filter(t => s.includes(t)).length;\n      if (score > best) { best = score; hits = [p.sku]; } else if (score && score === best) hits.push(p.sku);\n    }\n    matched = hits;\n  }\n  const sku = matched.length === 1 ? matched[0] : \"\";\n  let intent = \"unknown\";\n  for (const [k, words] of GROUPS) {\n    if (words.some(w => (/^[a-z ]+$/.test(w) ? new RegExp(\"\\\\b\" + w + \"\\\\b\").test(s) : s.includes(w)))) { intent = k; break; }\n  }\n  if (intent === \"unknown\" && sku) intent = \"info\";\n  if (matched.length > 1) return {intent:\"list\", sku:\"\", lang:language(text, lang)};\n  return {intent, sku:(intent === \"buy\" || intent === \"info\") ? (sku || last || \"\") : sku, lang:language(text, lang)};\n}\nconst INTENTS = [\"info\",\"buy\",\"list\",\"delivery\",\"returns\",\"hours\",\"supplier\",\"agent\",\"greet\",\"other\",\"unknown\"];\nfunction parseAI(content, catalog, lang) {\n  if (!content) return null;\n  let s = String(content).replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const a = s.indexOf(\"{\"), b = s.lastIndexOf(\"}\");\n  if (a < 0 || b <= a) return null;\n  try {\n    const j = JSON.parse(s.slice(a, b + 1));\n    const intent = INTENTS.includes(j.intent) ? j.intent : \"unknown\";\n    const skus = new Set(catalog.map(p => p.sku));\n    const sku = skus.has(String(j.sku || \"\").toUpperCase()) ? String(j.sku).toUpperCase() : \"\";\n    const l = [\"bn\",\"hi\",\"en\"].includes(j.lang) ? j.lang : lang;\n    const answer = typeof j.answer === \"string\" ? j.answer.trim().slice(0, 900) : \"\";\n    const qty = Number.isInteger(+j.qty) && +j.qty > 0 && +j.qty < 1000 ? +j.qty : null;\n    return {intent, sku, lang:l, answer, qty};\n  } catch (e) { return null; }\n}\nfunction newSession(lang) { return {stage:\"browse\", lang:lang || \"bn\", last:\"\", draft:{}, history:[], updated:0}; }\n// Returns {reply, order, lead}. Mutates st and profile (stock) — caller persists them.\nfunction respond(profile, st, text, sug, ctx) {\n  const cat = {}; for (const p of profile.products || []) cat[p.sku] = p;\n  const s = norm(text);\n  let lang = st.stage === \"browse\" ? (sug.lang || st.lang) : st.lang;\n  if (![\"bn\",\"hi\",\"en\"].includes(lang)) lang = st.lang || \"bn\";\n  st.lang = lang;\n  const msg = (k, v) => say(lang, k, v);\n  const reset = () => { st.draft = {}; st.stage = \"browse\"; };\n  const names = () => Object.values(cat).filter(p => p.stock > 0).slice(0, 12).map(p => `${p.name} (${lang === \"bn\" ? String(p.price).replace(/\\d/g, d => BN_DIGITS[d]) : p.price}৳)`).join(\", \");\n  const listing = () => Object.keys(cat).length ? msg(\"choose\", {names:names() || Object.values(cat).map(p => p.name).join(\", \")}) : msg(\"unknown\");\n  const out = {reply:\"\", order:null, lead:null};\n  if (CANCEL.has(s) && st.stage !== \"browse\") { reset(); out.reply = msg(\"cancel\"); return out; }\n  if (AGENT.has(s) || (st.stage === \"browse\" && (sug.intent === \"agent\" || sug.intent === \"supplier\"))) {\n    reset();\n    out.lead = {reason: sug.intent === \"supplier\" ? \"supplier\" : \"callback\", text};\n    out.reply = msg(\"lead\"); return out;\n  }\n  if (st.stage === \"browse\") {\n    const p = cat[sug.sku];\n    switch (sug.intent) {\n      case \"delivery\": out.reply = msg(\"delivery\", {fee:profile.fee || 0, text:profile.delivery || \"\"}); return out;\n      case \"returns\": out.reply = profile.returns || msg(\"unknown\"); return out;\n      case \"hours\": out.reply = profile.hours || msg(\"unknown\"); return out;\n      case \"list\": out.reply = listing(); return out;\n      case \"greet\": out.reply = sug.answer || msg(\"hello\", {shop:profile.business}); return out;\n      case \"info\": case \"buy\":\n        if (!p) { out.reply = listing(); return out; }\n        st.last = p.sku;\n        if (sug.intent === \"info\") { out.reply = msg(\"info\", p); return out; }\n        if (p.stock < 1) { out.reply = msg(\"stock\", {stock:0}); return out; }\n        const q0 = sug.qty && +sug.qty > 0 ? +sug.qty : null;\n        st.draft = {sku:p.sku};\n        if (q0 && q0 <= p.stock) { st.draft.qty = q0; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out; }\n        st.stage = \"quantity\"; out.reply = msg(\"quantity\", {name:p.name}); return out;\n      default:\n        out.reply = sug.answer || msg(\"unknown\"); return out;\n    }\n  }\n  const d = st.draft, p = cat[d.sku];\n  if (!p) { reset(); out.reply = msg(\"unknown\"); return out; }\n  if (st.stage === \"quantity\") {\n    const q = quantity(text);\n    if (!q) { out.reply = msg(\"quantity\", {name:p.name}); return out; }\n    if (q > p.stock) { out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    d.qty = q; st.stage = \"buyer\"; out.reply = msg(\"buyer\"); return out;\n  }\n  if (st.stage === \"buyer\") {\n    const t = String(text).trim();\n    if (t.length < 2 || t.length > 80 || CONFIRM.has(s)) { out.reply = msg(\"buyer\"); return out; }\n    d.buyer = t; st.stage = \"address\"; out.reply = msg(\"address\"); return out;\n  }\n  const quote = () => {\n    Object.assign(d, {name:p.name, price:+p.price, fee:+(profile.fee || 0)});\n    d.total = d.price * d.qty + d.fee;\n    return msg(\"review\", d);\n  };\n  if (st.stage === \"address\") {\n    const t = String(text).trim();\n    if (t.length < 5 || t.length > 240 || CONFIRM.has(s)) { out.reply = msg(\"address\"); return out; }\n    d.address = t; st.stage = \"review\"; out.reply = quote(); return out;\n  }\n  if (st.stage === \"review\") {\n    if (p.stock < d.qty) { st.stage = \"quantity\"; out.reply = msg(\"stock\", {stock:p.stock}); return out; }\n    if (d.price !== +p.price || d.fee !== +(profile.fee || 0) || d.name !== p.name) { out.reply = msg(\"changed\") + quote(); return out; }\n    if (!CONFIRM.has(s)) { out.reply = quote(); return out; }\n    const ref = \"DS\" + Date.now().toString(36).toUpperCase().slice(-6);\n    p.stock = p.stock - d.qty;\n    out.order = {ref, sku:p.sku, product:p.name, qty:d.qty, price:d.price, fee:d.fee, total:d.total, buyer:d.buyer, address:d.address,\n                 customer:(ctx && ctx.from) || \"\", customer_name:(ctx && ctx.name) || \"\", created:new Date().toISOString()};\n    out.reply = msg(\"confirmed\", {ref, total:d.total});\n    reset(); return out;\n  }\n  reset(); out.reply = msg(\"unknown\"); return out;\n}\nfunction parseProducts(text) {\n  const list = [];\n  for (const line of String(text || \"\").split(/\\r?\\n/)) {\n    const parts = line.split(\"|\").map(x => x.trim());\n    if (parts.length < 3 || !parts[0]) continue;\n    const sku = parts[0].toUpperCase().replace(/[^A-Z0-9._-]/g, \"\").slice(0, 32);\n    const price = parseInt(toAsciiDigits(parts[2]).replace(/[^\\d]/g, \"\"), 10);\n    const stock = parseInt(toAsciiDigits(parts[3] || \"0\").replace(/[^\\d]/g, \"\"), 10);\n    if (!sku || !parts[1] || isNaN(price)) continue;\n    list.push({sku, name:parts[1].slice(0, 100), price, stock:isNaN(stock) ? 0 : stock, details:(parts[4] || \"\").slice(0, 600)});\n  }\n  return list.slice(0, 200);\n}\nconst DEMO_PROFILE = {\n  business:\"ডেমো দোকান\", owner:\"\", lang:\"bn\", fee:60,\n  delivery:\"ঢাকার ভেতরে ১–২ দিন, ঢাকার বাইরে ৩–৫ দিন। ক্যাশ অন ডেলিভারি।\",\n  returns:\"পণ্য হাতে পেয়ে ত্রুটি থাকলে ৩ দিনের মধ্যে বদলানো যাবে।\",\n  hours:\"প্রতিদিন সকাল ১০টা থেকে রাত ৯টা।\", faq:\"\",\n  products:[\n    {sku:\"TSHIRT-01\", name:\"সুতি টি-শার্ট\", price:450, stock:20, details:\"১০০% সুতি, সাইজ M/L/XL।\"},\n    {sku:\"PANJABI-02\", name:\"ঈদ পাঞ্জাবি\", price:1450, stock:8, details:\"কটন-লিনেন, সাইজ ৩৮–৪৪।\"},\n    {sku:\"BAG-03\", name:\"লেদার ব্যাগ\", price:2200, stock:5, details:\"আসল চামড়া, ১ বছর ওয়ারেন্টি।\"}\n  ]\n};\nfunction systemPrompt(profile, stage) {\n  const cat = (profile.products || []).map(p => `- ${p.sku} | ${p.name} | ${p.price} BDT | stock ${p.stock} | ${p.details || \"\"}`).join(\"\\n\");\n  return `You are the WhatsApp sales assistant of the shop \"${profile.business}\" in Bangladesh. Customers write or speak Bangla, Hindi, English or mixed (Banglish/Hinglish).\nClassify the customer's LAST message and reply with ONLY one JSON object, no other text:\n{\"intent\":\"<one of: info, buy, list, delivery, returns, hours, supplier, agent, greet, other>\",\"sku\":\"<product code from the catalog or empty>\",\"qty\":<number or null>,\"lang\":\"<bn|hi|en: the language the customer used; romanized Bangla = bn, romanized Hindi = hi>\",\"answer\":\"<only for greet/other: a short friendly reply in that language>\"}\nRules:\n- info = asks price/stock/details of a product; buy = wants to order/purchase; list = asks what products exist.\n- sku must be exactly one code from the catalog below, or \"\" if unsure. Use the conversation to resolve \"this one\"/\"ওটা\".\n- For \"answer\": use ONLY the shop facts below. Never invent prices, discounts, stock, delivery times or promises. If unknown, say the shop will confirm. Max 2 sentences. Do not answer general-knowledge questions unrelated to the shop; politely steer back to the shop.\nSHOP FACTS\nDelivery fee: ${profile.fee || 0} BDT. Delivery: ${profile.delivery || \"-\"}\nReturns: ${profile.returns || \"-\"}\nHours: ${profile.hours || \"-\"}\nOther info: ${profile.faq || \"-\"}\nCATALOG (code | name | price | stock | details)\n${cat || \"(empty)\"}`;\n}\n// ===== end core =====\n\n// ডেমো চ্যাট: ব্রাউজার থেকে লেখা/কণ্ঠ — WhatsApp ছাড়াই একই দোকান-লজিক\nconst r = $input.first().json, cfg = r.cfg, c = r.chat || {};\nconst text = String(c.text || '').trim().slice(0, 1500);\nconst uid = 'demo:' + String(c.user || 'guest').replace(/[^\\w-]/g, '').slice(0, 40);\nconst sd = $getWorkflowStaticData('global');\nsd.profiles = sd.profiles || {}; sd.sessions = sd.sessions || {}; sd.orders = sd.orders || []; sd.leads = sd.leads || [];\nif (!sd.profiles.default) sd.profiles.default = JSON.parse(JSON.stringify(DEMO_PROFILE));\nconst profile = sd.profiles.default;\nlet st = sd.sessions[uid];\nif (c.reset || !st || Date.now() - (st.updated || 0) > 24 * 3600 * 1000) st = newSession(profile.lang || 'bn');\nif (!text) { sd.sessions[uid] = st; return [{ json: { reply: say(st.lang, 'hello', { shop: profile.business }), lang: st.lang, ai: false } }]; }\nconst isNew = !(st.history && st.history.length);\nconst catalog = profile.products || [];\nconst base = String(cfg.AI_BASE_URL || '').replace(/\\/+$/, '');\nlet sug = null, aiNote = '';\nif (base && cfg.AI_MODEL && st.stage === 'browse' && !CONFIRM.has(norm(text)) && !CANCEL.has(norm(text))) {\n  try {\n    const hist = (st.history || []).slice(-6).map(h => `Customer: ${h.u}\\nShop: ${h.a}`).join('\\n');\n    const res = await this.helpers.httpRequest({ method: 'POST', url: base + '/chat/completions', json: true, timeout: 40000,\n      headers: { Authorization: 'Bearer ' + (cfg.AI_API_KEY || 'none') },\n      body: { model: cfg.AI_MODEL, temperature: 0.2, max_tokens: 400, messages: [{ role: 'system', content: systemPrompt(profile, st.stage) }, { role: 'user', content: (hist ? `Conversation so far:\\n${hist}\\n\\n` : '') + `Customer's last message: ${text}` }] } });\n    sug = parseAI(res?.choices?.[0]?.message?.content, catalog, st.lang);\n  } catch (e) { aiNote = String(e.message || e).slice(0, 200); }\n}\nconst rl = rules(text, catalog, st.last, st.lang);\nif (!sug) sug = rl;\nelse {\n  if (!sug.sku && rl.sku && (sug.intent === 'info' || sug.intent === 'buy')) sug.sku = rl.sku;\n  if (sug.intent === 'unknown' && rl.intent !== 'unknown') sug = { ...rl, qty: sug.qty };\n  if (/[\\u0980-\\u09ff]/.test(text)) sug.lang = 'bn'; else if (/[\\u0900-\\u097f]/.test(text)) sug.lang = 'hi';\n}\nif (isNew && st.stage === 'browse' && ['unknown', 'other'].includes(sug.intent) && !sug.answer) sug.intent = 'greet';\nconst out = respond(profile, st, text, sug, { from: uid, name: 'ডেমো' });\nst.history = (st.history || []).concat([{ u: text, a: out.reply }]).slice(-8);\nst.updated = Date.now(); sd.sessions[uid] = st;\nif (out.order) { sd.orders.unshift({ ...out.order, shop: profile.business, pnid: 'demo' }); sd.orders = sd.orders.slice(0, 500); }\nif (out.lead) { sd.leads.unshift({ reason: out.lead.reason, text, customer: uid, name: 'ডেমো', shop: profile.business, pnid: 'demo', created: new Date().toISOString() }); }\nreturn [{ json: { reply: out.reply, lang: st.lang, stage: st.stage, ai: !!(base && cfg.AI_MODEL && !aiNote), aiNote, order: out.order ? out.order.ref : null } }];\n"
+   },
+   "id": "fc02bc2a-d54b-5816-8f2b-de2907345c08",
+   "name": "Demo Chat",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    940
+   ]
+  },
+  {
+   "parameters": {
+    "path": "dokan-demo-tts",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "d28fc61e-f74e-5870-b1a6-33c3d509acc7",
+   "name": "Demo TTS (GET)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -1100,
+    1100
+   ],
+   "webhookId": "016c04df-d1b8-53e8-8c62-a573de79e4ee"
+  },
+  {
+   "parameters": {
+    "jsCode": "// ডেমোর কণ্ঠ: সার্ভার থেকে mp3 এনে দেয় (ব্রাউজার সরাসরি আনতে পারে না)\nconst r = $input.first().json, cfg = r.cfg;\nlet buf = null;\ntry {\n  if (cfg.TTS_MODE === 'api' && (cfg.TTS_BASE_URL || cfg.AI_BASE_URL)) {\n    const base = (cfg.TTS_BASE_URL || cfg.AI_BASE_URL).replace(/\\/+$/, '');\n    buf = Buffer.from(await this.helpers.httpRequest({ method: 'POST', url: base + '/audio/speech', encoding: 'arraybuffer', headers: { Authorization: 'Bearer ' + (cfg.TTS_API_KEY || cfg.AI_API_KEY || 'none'), 'Content-Type': 'application/json' }, body: JSON.stringify({ model: cfg.TTS_MODEL, input: r.q, voice: cfg.TTS_VOICE || 'alloy', response_format: 'mp3' }) }));\n  } else {\n    buf = Buffer.from(await this.helpers.httpRequest({ method: 'GET', url: `${cfg.FREE_TTS_URL}?ie=UTF-8&client=tw-ob&tl=${r.tl}&q=${encodeURIComponent(r.q)}`, encoding: 'arraybuffer', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', Referer: 'https://translate.google.com/' } }));\n  }\n} catch (e) { buf = null; }\nif (!buf || buf.length < 32) return [{ json: { ok: false }, binary: { data: await this.helpers.prepareBinaryData(Buffer.from('no audio'), 'error.txt', 'text/plain') } }];   // পেজ তখন ব্রাউজারের নিজস্ব কণ্ঠ ব্যবহার করবে\nreturn [{ json: { ok: true }, binary: { data: await this.helpers.prepareBinaryData(buf, 'tts.mp3', 'audio/mpeg') } }];\n"
+   },
+   "id": "d99b614d-84cc-5eb5-8763-e54eaf7e2743",
+   "name": "Demo TTS",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -140,
+    1120
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "binary",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "audio/mpeg"
+       },
+       {
+        "name": "Cache-Control",
+        "value": "no-store"
+       }
+      ]
+     }
+    }
+   },
+   "id": "3552a1fb-42ae-5f3a-a139-a36e5b689d7a",
+   "name": "Voice Reply Audio",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    140,
+    1120
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {}
+   },
+   "id": "a56863d4-136d-5e9d-a2b1-d8cf031f866b",
+   "name": "Demo Reply",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    140,
+    940
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ $json.html }}",
+    "options": {
+     "responseCode": "={{ $json.status }}",
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "text/html; charset=utf-8"
+       },
+       {
+        "name": "Cache-Control",
+        "value": "no-store"
+       }
+      ]
+     }
+    }
+   },
+   "id": "20c568d8-b68b-550b-95d0-62589eb3dbc9",
+   "name": "Page Reply",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    140,
+    400
+   ]
+  },
+  {
+   "parameters": {
+    "content": "## কীভাবে কাজ করে\nমেসেজ → (ভয়েস হলে লেখায় রূপান্তর) → **Prepare** (দোকানের প্রোফাইল + আগের কথা) → **AI Model** শুধু বোঝে ক্রেতা কী চায় (intent + পণ্য কোড) → **Brain** দাম/স্টক/মোট নিজে হিসাব করে, অর্ডারের ধাপ চালায় → লেখা উত্তর → চাইলে কণ্ঠে উত্তর → নতুন অর্ডার হলে মালিককে WhatsApp।\n\nAI ব্যর্থ হলে বা চাবি না থাকলে **Brain** নিয়মভিত্তিক বোঝার পদ্ধতিতে চলে — বট থেমে যায় না।\n\nঅর্ডার/কথোপকথন n8n-এর ভেতরেই (workflow static data) জমা থাকে — Publish করা অবস্থায় আসল WhatsApp মেসেজে।",
+    "width": 560,
+    "height": 300,
+    "color": 5
+   },
+   "id": "2b88bdd7-9266-5a39-87ba-0c66aa420090",
+   "name": "Note: Flow",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    740,
+    -560
+   ]
+  }
+ ],
+ "connections": {
+  "WhatsApp Verify (GET)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "WhatsApp Messages (POST)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Admin Page": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Profile Page (GET)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Profile Save (POST)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo Page (GET)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo Chat (POST)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo TTS (GET)": {
+   "main": [
+    [
+     {
+      "node": "⚙️ Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "⚙️ Settings": {
+   "main": [
+    [
+     {
+      "node": "Router",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Router": {
+   "main": [
+    [
+     {
+      "node": "Route",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Route": {
+   "main": [
+    [
+     {
+      "node": "Verify Reply",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ack 200",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Build Admin Page",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Profile Form",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Save Profile",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Demo Page",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Demo Chat",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Demo TTS",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ignore",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ack 200": {
+   "main": [
+    [
+     {
+      "node": "Parse Message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Parse Message": {
+   "main": [
+    [
+     {
+      "node": "Show Typing…",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Voice Message?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voice Message?": {
+   "main": [
+    [
+     {
+      "node": "Download Voice",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Download Voice": {
+   "main": [
+    [
+     {
+      "node": "Voice → Text (STT)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voice → Text (STT)": {
+   "main": [
+    [
+     {
+      "node": "Prepare",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Prepare": {
+   "main": [
+    [
+     {
+      "node": "Use AI?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Use AI?": {
+   "main": [
+    [
+     {
+      "node": "AI Model (any OpenAI-compatible)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Brain",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "AI Model (any OpenAI-compatible)": {
+   "main": [
+    [
+     {
+      "node": "Brain",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Brain": {
+   "main": [
+    [
+     {
+      "node": "Send Text Reply",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Alert Owner?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send Text Reply": {
+   "main": [
+    [
+     {
+      "node": "Check WhatsApp Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check WhatsApp Reply": {
+   "main": [
+    [
+     {
+      "node": "Voice Reply?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voice Reply?": {
+   "main": [
+    [
+     {
+      "node": "Make Voice (TTS)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make Voice (TTS)": {
+   "main": [
+    [
+     {
+      "node": "Voice Ready?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voice Ready?": {
+   "main": [
+    [
+     {
+      "node": "Upload Voice",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Upload Voice": {
+   "main": [
+    [
+     {
+      "node": "Send Voice Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Alert Owner?": {
+   "main": [
+    [
+     {
+      "node": "Notify Owner",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build Admin Page": {
+   "main": [
+    [
+     {
+      "node": "Page Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Profile Form": {
+   "main": [
+    [
+     {
+      "node": "Page Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save Profile": {
+   "main": [
+    [
+     {
+      "node": "Page Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo Page": {
+   "main": [
+    [
+     {
+      "node": "Page Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo Chat": {
+   "main": [
+    [
+     {
+      "node": "Demo Reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Demo TTS": {
+   "main": [
+    [
+     {
+      "node": "Voice Reply Audio",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveManualExecutions": true
+ },
+ "pinData": {},
+ "meta": {
+  "templateCredsSetupCompleted": true
+ },
+ "tags": [],
+ "id": "DokanSwarAgent01"
+}
